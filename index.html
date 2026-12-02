@@ -64,7 +64,7 @@ button{border:0;background:none;cursor:pointer}
 /* ---------- 舞台与手机外壳 ---------- */
 #shell{
   position:relative;
-  width:100%;height:100dvh;height:100vh;min-height:600px;min-height:100vh;
+  width:100%;height:100vh;height:100dvh;min-height:0;
   display:flex;flex-direction:column;
   overflow:hidden;
   font-family:var(--font);
@@ -94,7 +94,7 @@ button{border:0;background:none;cursor:pointer}
 }
 /* 全屏模式：窄屏默认就是全屏；宽屏可以手动切换 */
 #shell.fit{
-  width:100%;height:100dvh;height:100vh;max-height:none;min-height:0;
+  width:100%;height:100vh;height:100dvh;max-height:none;min-height:0;
   border-radius:0;border:0;box-shadow:none;
 }
 
@@ -381,11 +381,40 @@ button{border:0;background:none;cursor:pointer}
 }
 .panel h3 .tag{
   margin-left:8px;padding:2px 8px;border-radius:999px;
-  font-size:9.5px;letter-spacing:.06em;text-transform:none;font-weight:600;
+  font-family:var(--font);font-size:9.5px;letter-spacing:.06em;text-transform:none;font-weight:600;
   color:var(--amber);background:rgba(235,168,102,.10);
-  border:1px solid rgba(235,168,102,.32);
+  border:1px solid rgba(235,168,102,.32);cursor:default;
 }
+.panel h3 .tag.ok{color:#8fd6a6;background:rgba(95,208,142,.12);border-color:rgba(95,208,142,.36)}
+.panel h3 .tag.off{color:var(--dim);background:rgba(232,214,236,.06);border-color:var(--line-2)}
 .panel h3 .tag:empty{display:none}
+
+/* ---------- 可折叠次级面板（语音调试 / 缓存 / 状态快照） ---------- */
+details.panel.fold{padding:0;overflow:hidden}
+details.panel.fold>summary{
+  display:flex;align-items:center;gap:6px;
+  padding:13px 14px;cursor:pointer;list-style:none;user-select:none;
+  font-size:10.5px;letter-spacing:.2em;color:var(--dim-2);
+  text-transform:uppercase;font-weight:700;
+  transition:color .15s,background .15s;
+}
+details.panel.fold>summary::-webkit-details-marker{display:none}
+details.panel.fold>summary::before{
+  content:"▸";color:var(--cyan);font-size:11px;letter-spacing:0;
+  transition:transform .18s;display:inline-block;width:12px;text-align:center;flex:none;
+}
+details.panel.fold[open]>summary::before{transform:rotate(90deg)}
+details.panel.fold[open]>summary{color:var(--text);border-bottom:1px solid var(--line)}
+details.panel.fold>summary .tag{
+  margin-left:auto;padding:2px 8px;border-radius:999px;
+  font-family:var(--font);font-size:9.5px;letter-spacing:.06em;text-transform:none;font-weight:600;
+  color:var(--amber);background:rgba(235,168,102,.10);
+  border:1px solid rgba(235,168,102,.32);cursor:inherit;
+}
+details.panel.fold>summary .tag.ok{color:#8fd6a6;background:rgba(95,208,142,.12);border-color:rgba(95,208,142,.36)}
+details.panel.fold>summary .tag.off{color:var(--dim);background:rgba(232,214,236,.06);border-color:var(--line-2)}
+details.panel.fold>summary .tag:empty{display:none}
+details.panel.fold>.fold-body{padding:12px 14px 14px}
 
 /* ---------- 模式网格 ---------- */
 .modes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -448,6 +477,15 @@ input[type=range]::-moz-range-thumb{
   border-color:var(--hot-a45);color:var(--hot-2);
   background:linear-gradient(180deg,var(--hot-a20),var(--hot-a12));
   font-weight:700;
+}
+.chip.danger-btn{
+  border-color:rgba(255,120,90,.48);color:#ffb9a3;
+  background:linear-gradient(180deg,rgba(255,120,90,.16),rgba(255,120,90,.07));
+  font-weight:700;
+}
+.chip.danger-btn.armed{
+  border-color:rgba(255,120,90,.88);color:#fff2ec;
+  background:linear-gradient(180deg,rgba(235,76,56,.42),rgba(194,58,42,.28));
 }
 
 /* ---------- 电源键 ---------- */
@@ -810,6 +848,126 @@ textarea{
   box-shadow:0 8px 30px rgba(0,0,0,.6);animation:tin .25s;max-width:82vw;text-align:center;
 }
 @keyframes tin{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+/* ---------- 首页快捷对象条 & 启动选人弹窗（剧情/多人/系统卡用） ---------- */
+.wearer-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:7px 11px;border-radius:12px;margin:0 0 8px;
+  border:1px solid var(--line);background:var(--card);font-size:12px;
+}
+.wearer-bar[hidden]{display:none}
+.wearer-bar.warn{border-color:rgba(235,168,102,.42);background:rgba(235,168,102,.08)}
+.wearer-bar .wb-txt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--dim)}
+.wearer-bar .wb-txt b{color:var(--text);font-weight:600}
+.wearer-bar.warn .wb-txt b{color:var(--amber)}
+.wearer-bar .wb-act{
+  flex:0 0 auto;padding:4px 10px;border-radius:999px;font-size:11px;font-weight:600;
+  color:var(--cyan);border:1px solid var(--cyan-a40);background:var(--cyan-a08);
+  transition:transform .12s,opacity .15s;
+}
+.wearer-bar .wb-act:active{transform:scale(.95)}
+.wearer-bar .wb-act.locked{opacity:.42}
+
+#holder-modal{
+  position:absolute;inset:0;z-index:95;
+  display:flex;align-items:center;justify-content:center;padding:16px;
+  background:rgba(10,5,12,.76);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+}
+#holder-modal[hidden]{display:none}
+.hm-card{
+  width:100%;max-width:336px;padding:16px 15px 14px;border-radius:16px;
+  background:linear-gradient(180deg,#231426 0%,#160c18 100%);
+  border:1px solid var(--line-2);box-shadow:0 18px 48px rgba(0,0,0,.68);
+  display:flex;flex-direction:column;gap:10px;
+}
+.hm-title{font-size:15px;font-weight:700;color:var(--text);letter-spacing:.02em}
+.hm-sub{font-size:11.5px;color:var(--dim);line-height:1.55}
+.hm-sub b{color:var(--cyan)}
+.hm-lbl{font-size:11px;color:var(--dim-2);margin-top:2px}
+#hm-picker{display:flex;flex-direction:column;gap:8px}
+#hm-picker[hidden]{display:none}
+.hm-chips{display:flex;flex-wrap:wrap;gap:6px;max-height:112px;overflow-y:auto}
+.hm-chip{
+  padding:6px 11px;border-radius:999px;font-size:12px;font-weight:500;
+  color:var(--text);background:var(--card-2);border:1px solid var(--line-2);
+  transition:background .15s,border-color .15s,transform .1s;
+}
+.hm-chip:active{transform:scale(.96)}
+.hm-chip.on{color:var(--cyan);background:var(--hot-a20);border-color:var(--cyan-a75)}
+.hm-empty{font-size:11.5px;color:var(--dim-2);padding:4px 0}
+.hm-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:4px}
+.hm-primary{
+  flex:1 1 100%;padding:10px 14px;border-radius:12px;font-size:13px;font-weight:700;
+  color:#fbf6f0;background:linear-gradient(135deg,var(--hot) 0%,var(--hot-deep) 100%);
+  border:1px solid var(--hot-a55);letter-spacing:.04em;
+}
+.hm-primary:active{transform:scale(.98)}
+.hm-sec{
+  flex:1 1 0;padding:8px 10px;border-radius:10px;font-size:11.5px;font-weight:600;
+  color:var(--dim);background:var(--card);border:1px solid var(--line);
+}
+.hm-sec:active{transform:scale(.97)}
+
+/* ---------- 表单并行行 / 实时反馈条 / 音色簿内联命名 ---------- */
+.row2{display:flex;align-items:center;gap:8px;margin-top:8px;width:100%;flex-wrap:wrap}
+.row2>.txt{flex:1 1 0;min-width:0;width:auto}
+.row2>.mini{flex:0 0 auto;white-space:nowrap}
+.row2>.chip{flex:0 0 auto}
+.hint.act{
+  margin:0 0 10px;padding:8px 11px;border-radius:10px;
+  border:1px solid var(--cyan-a40);background:var(--cyan-a08);
+  color:var(--text);line-height:1.55;
+}
+.vb-edit[hidden]{display:none}
+.vb-edit .txt{flex:1 1 0;min-width:0;width:auto;padding:7px 9px;font-size:12px}
+.vb-edit .mini{flex:0 0 auto;padding:7px 11px}
+.vb-edit .mini.save{border-color:var(--hot-a45);color:var(--hot-2);background:var(--hot-a12);font-weight:700}
+.voicebook .mini.danger.armed{
+  border-color:rgba(255,120,90,.85);color:#fff2ec;
+  background:rgba(235,76,56,.36);font-weight:700;
+}
+
+/* ---------- 语音 / 设置页让出底部电源区（释放 ~108px 视口） ---------- */
+#shell[data-view="voice"] .nowline,
+#shell[data-view="voice"] .powerbar,
+#shell[data-view="config"] .nowline,
+#shell[data-view="config"] .powerbar{display:none}
+
+/* ---------- 酒红主题（TA 拿着遥控器）弹窗/吐司/下拉一致 ---------- */
+#shell.tgt-user .hm-card{background:linear-gradient(180deg,#291017 0%,#17080c 100%)}
+#shell.tgt-user .tst{background:rgba(28,10,15,.95)}
+#shell.tgt-user select option{background-color:#261217}
+
+/* ---------- 哑光香槟金键盘焦点 ---------- */
+#shell button:focus-visible,
+#shell input:focus-visible,
+#shell select:focus-visible,
+#shell textarea:focus-visible,
+#shell summary:focus-visible{outline:2px solid var(--cyan-a75);outline-offset:1px}
+
+/* ---------- 悬浮小窗 / 矮视口（如 368×582）紧凑留白 ---------- */
+@media (max-height:640px){
+  .bar{padding:calc(var(--safe-t) + 8px) 14px 8px}
+  .tgtbar{margin:0 14px 8px}
+  .tgt{padding:6px 4px}
+  .stage{padding:2px 14px 16px}
+  .hero{padding:2px 0}
+  .ring{width:min(184px,50vw,28vh);height:min(184px,50vw,28vh)}
+  .wave-wrap{height:46px;margin:6px 0 2px}
+  .nowline{padding:0 14px 7px}
+  .nowline input{padding:7px 10px;font-size:12.5px}
+  .powerbar{padding:8px 14px calc(var(--safe-b) + 8px)}
+  .power,.ghost{padding:11px 10px;font-size:13.5px;border-radius:13px}
+  .tab{padding:7px 4px calc(7px + var(--safe-b)/2)}
+  .tab b{font-size:15px;margin-bottom:2px}
+}
+@media (max-width:380px){
+  .panel{padding:12px}
+  details.panel.fold>summary{padding:12px}
+  details.panel.fold>.fold-body{padding:11px 12px 12px}
+  .field{gap:8px}
+  .txt{width:8em}
+}
 </style>
 </head>
 <body>
@@ -843,6 +1001,10 @@ textarea{
 
   <!-- ============ 设备页 ============ -->
   <main class="stage" id="v-device">
+    <div class="wearer-bar" id="wearer-bar" hidden>
+      <span class="wb-txt" id="wearer-txt"></span>
+      <button class="wb-act" id="btn-wearer" type="button">换人</button>
+    </div>
     <div class="lockbar" id="lockbar" hidden>
       <b>遥控器在 TA 手里</b>
       <span>档位由 TA 决定。下面的按钮只是"催一下"，TA 回复到了这里才会更新成现在的档位。</span>
@@ -1102,34 +1264,25 @@ textarea{
     </section>
 
     <section class="panel">
-      <h3>运行日志<span class="tag" id="vs-log-tag"></span></h3>
-      <div class="hint" style="margin-top:0;margin-bottom:8px">
-        面板里看不到 console，这一栏就是排错入口：哪一句发出去了、打到哪、几毫秒、多大、缓存中没中。
-      </div>
-      <div id="vs-log" class="vlog"><div class="lgdim">（还没有记录）</div></div>
-      <div class="chips">
-        <button class="chip" id="c-log-copy">复制日志</button>
-        <button class="chip" id="c-log-clear">清空日志</button>
-      </div>
-    </section>
-
-    <section class="panel">
       <h3>音色与合成参数</h3>
       <div class="field col">
         <div class="lb"><b>你拿着遥控器时的音色</b><small id="s-voice1-note">被作用的是 TA，出的是呻吟。</small></div>
         <div class="row2">
-          <input class="txt" id="s-voice-1-input" type="text" placeholder="音色 ID" autocomplete="off" spellcheck="false" enterkeyhint="done" style="flex:1;min-width:0">
-          <button class="mini" id="c-lib-1">从这里找</button>
+          <input class="txt" id="s-voice-1-input" type="text" placeholder="音色 ID" autocomplete="off" spellcheck="false" enterkeyhint="done">
+          <button class="mini" id="c-lib-1" type="button">从这里找</button>
         </div>
-        <!-- 音色簿：常驻显示。存过就列在下拉框里，没存过也能拿当前这套存一条。
-             以前这块是"保存过才出现"，结果功能藏在「保存音色与参数」按钮后面，
-             找不到入口的人根本不知道有它。 -->
+        <!-- 音色簿：常驻显示。存过就列在下拉框里，没存过也能拿当前这套存一条。 -->
         <div class="voicebook" id="vb-1">
           <div class="vbrow"><select class="txt" id="vb-1-sel"></select></div>
           <div class="vbrow">
-            <button class="mini" id="vb-1-new">存为新的</button>
-            <button class="mini" id="vb-1-ren">改名</button>
-            <button class="mini danger" id="vb-1-del">删除</button>
+            <button class="mini" id="vb-1-new" type="button">存为新的</button>
+            <button class="mini" id="vb-1-ren" type="button">改名</button>
+            <button class="mini danger" id="vb-1-del" type="button">删除</button>
+          </div>
+          <div class="vbrow vb-edit" id="vb-1-edit" hidden>
+            <input class="txt" id="vb-1-name" type="text" maxlength="16" placeholder="起个名字（最多 16 字）" autocomplete="off" spellcheck="false" enterkeyhint="done">
+            <button class="mini save" id="vb-1-ok" type="button">确定</button>
+            <button class="mini" id="vb-1-no" type="button">取消</button>
           </div>
         </div>
       </div>
@@ -1140,15 +1293,20 @@ textarea{
       <div class="field col" id="s-voice-2-box" style="display:none">
         <div class="lb"><b>TA 拿着遥控器时的音色</b><small>被作用的是你，TA 出的是调教对白。</small></div>
         <div class="row2">
-          <input class="txt" id="s-voice-2-input" type="text" placeholder="音色 ID" autocomplete="off" spellcheck="false" enterkeyhint="done" style="flex:1;min-width:0">
-          <button class="mini" id="c-lib-2">从这里找</button>
+          <input class="txt" id="s-voice-2-input" type="text" placeholder="音色 ID" autocomplete="off" spellcheck="false" enterkeyhint="done">
+          <button class="mini" id="c-lib-2" type="button">从这里找</button>
         </div>
         <div class="voicebook" id="vb-2">
           <div class="vbrow"><select class="txt" id="vb-2-sel"></select></div>
           <div class="vbrow">
-            <button class="mini" id="vb-2-new">存为新的</button>
-            <button class="mini" id="vb-2-ren">改名</button>
-            <button class="mini danger" id="vb-2-del">删除</button>
+            <button class="mini" id="vb-2-new" type="button">存为新的</button>
+            <button class="mini" id="vb-2-ren" type="button">改名</button>
+            <button class="mini danger" id="vb-2-del" type="button">删除</button>
+          </div>
+          <div class="vbrow vb-edit" id="vb-2-edit" hidden>
+            <input class="txt" id="vb-2-name" type="text" maxlength="16" placeholder="起个名字（最多 16 字）" autocomplete="off" spellcheck="false" enterkeyhint="done">
+            <button class="mini save" id="vb-2-ok" type="button">确定</button>
+            <button class="mini" id="vb-2-no" type="button">取消</button>
           </div>
         </div>
       </div>
@@ -1184,111 +1342,157 @@ textarea{
       </div>
     </section>
 
-    <section class="panel">
-      <h3>缓存</h3>
-      <div class="chips" style="margin-top:0">
-        <button class="chip" id="c-voice-warm">预热音集</button>
-        <button class="chip" id="c-voice-clear">清空语音缓存</button>
+    <details class="panel fold" id="p-voice-try">
+      <summary>试听（台词库）<span class="tag" id="vs-text-tag"></span></summary>
+      <div class="fold-body">
+        <div class="hint" style="margin-top:0;margin-bottom:10px">
+          从<b>台词库</b>里挑一句来试音色 —— 换音色、改语速之后用它对比最省事，
+          不用等装置跑起来。库里的句子都自动带情绪标记，念出来就是它本来的样子。
+        </div>
+        <div class="hint act" id="vs-try-hint">试听与预热的反馈显示在这里。</div>
+        <div class="field col">
+          <div class="lb"><b>台词分类</b></div>
+          <select class="txt" id="s-voice-kind" style="width:100%"></select>
+        </div>
+        <div class="field col">
+          <div class="lb"><b>档位</b><small id="s-voice-stage-note"></small></div>
+          <select class="txt" id="s-voice-stage" style="width:100%"></select>
+        </div>
+        <div class="field col">
+          <div class="lb"><b>句子</b></div>
+          <select class="txt" id="s-voice-line" style="width:100%"></select>
+        </div>
+        <div class="chips">
+          <button class="chip" id="c-preview-line">试听这一句</button>
+          <button class="chip" id="c-preview-next">换一句</button>
+        </div>
+        <div class="hint" id="vs-preview-note">—</div>
       </div>
-      <div class="hint">
-        <b>预热音集</b>：按当前作用对象抓 5 句现成台词先合成好，之后播这些不再联网、不会卡。
-        代价是 5 次真实合成请求，按你所用平台正常计费 —— 不是必须做的事。
-        <b>清空语音缓存</b>：删掉本地全部音频 —— 等同于「合成记录」那栏的清空，两者是同一份数据。
-      </div>
-    </section>
+    </details>
 
-    <section class="panel">
-      <h3>试听<span class="tag" id="vs-text-tag"></span></h3>
-      <div class="hint" style="margin-top:0;margin-bottom:10px">
-        从<b>台词库</b>里挑一句来试音色 —— 换音色、改语速之后用它对比最省事，
-        不用等装置跑起来。库里的句子都自动带情绪标记，念出来就是它本来的样子。
-      </div>
-      <div class="hint act" id="vs-try-hint">试听与预热的反馈显示在这里。</div>
-      <div class="field col">
-        <div class="lb"><b>台词分类</b></div>
-        <select class="txt" id="s-voice-kind" style="width:100%"></select>
-      </div>
-      <div class="field col">
-        <div class="lb"><b>档位</b><small id="s-voice-stage-note"></small></div>
-        <select class="txt" id="s-voice-stage" style="width:100%"></select>
-      </div>
-      <div class="field col">
-        <div class="lb"><b>句子</b></div>
-        <select class="txt" id="s-voice-line" style="width:100%"></select>
-      </div>
-      <div class="chips">
-        <button class="chip" id="c-preview-line">试听这一句</button>
-        <button class="chip" id="c-preview-next">换一句</button>
-      </div>
-      <div class="hint" id="vs-preview-note">—</div>
-    </section>
-
-    <section class="panel">
-      <h3>自定义试听<span class="tag" id="vs-custom-tag"></span></h3>
-      <div class="hint" style="margin-top:0;margin-bottom:10px">
-        自己写一段送去合成，用来试音色、试语速最直接。<b>可以写多行</b>，每行开头放一个
-        <b>语气符号</b>（方括号），那一行才会按那个语气念出来；哪行忘写会自动补一个。
-      </div>
-      <textarea id="s-custom-text" spellcheck="false" style="min-height:86px;margin-top:0"
-        placeholder="[soft tone][whispering] 你怎么还没睡呀？
+    <details class="panel fold" id="p-voice-custom">
+      <summary>自定义试听与语气符号<span class="tag" id="vs-custom-tag"></span></summary>
+      <div class="fold-body">
+        <div class="hint" style="margin-top:0;margin-bottom:10px">
+          自己写一段送去合成，用来试音色、试语速最直接。<b>可以写多行</b>，每行开头放一个
+          <b>语气符号</b>（方括号），那一行才会按那个语气念出来；哪行忘写会自动补一个。
+        </div>
+        <textarea id="s-custom-text" spellcheck="false" style="min-height:86px;margin-top:0"
+          placeholder="[soft tone][whispering] 你怎么还没睡呀？
 [inhale] 我只是……有点想你了。
 [short pause][chuckling] 好啦，别笑我。">[soft tone][whispering] 你怎么还没睡呀？
 [inhale] 我只是……有点想你了。
 [short pause][chuckling] 好啦，别笑我。</textarea>
-      <div class="row2" style="margin-top:9px">
-        <button class="chip" id="c-custom-say">试听这段</button>
-        <button class="chip" id="c-custom-clear">清空</button>
-        <button class="chip" id="c-custom-len">0 字 · 0 行</button>
-      </div>
+        <div class="row2" style="margin-top:9px">
+          <button class="chip" id="c-custom-say">试听这段</button>
+          <button class="chip" id="c-custom-clear">清空</button>
+          <button class="chip" id="c-custom-len">0 字 · 0 行</button>
+        </div>
 
-      <div class="tagsec">
-        <div class="taghead">音效<span>喘 / 哭 / 笑 / 叹，直接放句首</span></div>
-        <div class="tagrow" id="tag-fx"></div>
-        <div class="taghead">情绪</div>
-        <div class="tagrow" id="tag-emo"></div>
-        <div class="taghead">语调</div>
-        <div class="tagrow" id="tag-tone"></div>
-        <div class="taghead">中文描述<span>官方允许括号里写自然语言，不限于固定表</span></div>
-        <div class="tagrow" id="tag-cn"></div>
-        <div class="taghead">停顿</div>
-        <div class="tagrow" id="tag-pause"></div>
+        <div class="tagsec">
+          <div class="taghead">音效<span>喘 / 哭 / 笑 / 叹，直接放句首</span></div>
+          <div class="tagrow" id="tag-fx"></div>
+          <div class="taghead">情绪</div>
+          <div class="tagrow" id="tag-emo"></div>
+          <div class="taghead">语调</div>
+          <div class="tagrow" id="tag-tone"></div>
+          <div class="taghead">中文描述<span>官方允许括号里写自然语言，不限于固定表</span></div>
+          <div class="tagrow" id="tag-cn"></div>
+          <div class="taghead">停顿</div>
+          <div class="tagrow" id="tag-pause"></div>
+        </div>
+        <div class="hint">点一下<b>复制</b>该符号（会弹提示，粘到文本框里用）。一句最多叠 3 个，放在句子最前面最有效。</div>
       </div>
-      <div class="hint">点一下<b>复制</b>该符号（会弹提示，粘到文本框里用）。一句最多叠 3 个，放在句子最前面最有效。</div>
-    </section>
+    </details>
 
-    <section class="panel">
-      <h3>合成记录<span class="tag" id="vs-list-count"></span></h3>
-      <div class="hint" style="margin-top:0;margin-bottom:8px">
-        每合成一句都会留在这里（含装置自动说话的），可以单条播放、单条下载，也能打包带走。
-        分页显示，一页 6 条。
+    <details class="panel fold" id="p-voice-rec">
+      <summary>合成记录<span class="tag" id="vs-list-count"></span></summary>
+      <div class="fold-body">
+        <div class="hint" style="margin-top:0;margin-bottom:8px">
+          每合成一句都会留在这里（含装置自动说话的），可以单条播放、单条下载，也能打包带走。
+          分页显示，一页 6 条。
+        </div>
+        <div class="recbar">
+          <span id="vs-page-info">共 0 条</span>
+          <button class="rmini" id="c-page-prev">上一页</button>
+          <button class="rmini" id="c-page-next">下一页</button>
+        </div>
+        <div class="reclist" id="vs-list"><div class="lgdim" style="padding:10px 0">（还没有合成记录）</div></div>
+        <div class="chips">
+          <button class="chip" id="c-audio-zip">打包下载</button>
+          <button class="chip" id="c-audio-clear">清空记录</button>
+        </div>
       </div>
-      <div class="recbar">
-        <span id="vs-page-info">共 0 条</span>
-        <button class="rmini" id="c-page-prev">上一页</button>
-        <button class="rmini" id="c-page-next">下一页</button>
-      </div>
-      <div class="reclist" id="vs-list"><div class="lgdim" style="padding:10px 0">（还没有合成记录）</div></div>
-      <div class="chips">
-        <button class="chip" id="c-audio-zip">打包下载</button>
-        <button class="chip" id="c-audio-clear">清空记录</button>
-      </div>
-    </section>
+    </details>
 
-    <section class="panel">
-      <h3>振动音<span class="tag">未测试 · 慎用</span></h3>
-      <div class="hint" style="margin-top:0">
-        <b>这一档还没在真机上听过</b>，参数只验证到「代码能跑、数值合法」。它是纯 Web Audio
-        实时合成，不联网、不花钱，频率与强度直接跟着装置走。
-        <br><br>
-        做法是真实低频垫底（听不出来，但会让机身轻震）+ 谐波放在手机能出声的频段，
-        靠听觉补出低沉嗡鸣；吸吮式会自动压低低通，听感更闷更贴。
-        在语音开关里选中它才生效。
+    <details class="panel fold" id="p-voice-cache">
+      <summary>缓存管理</summary>
+      <div class="fold-body">
+        <div class="chips" style="margin-top:0">
+          <button class="chip" id="c-voice-warm">预热音集</button>
+          <button class="chip" id="c-voice-clear">清空语音缓存</button>
+        </div>
+        <div class="hint">
+          <b>预热音集</b>：按当前作用对象抓 5 句现成台词先合成好，之后播这些不再联网、不会卡。
+          代价是 5 次真实合成请求，按你所用平台正常计费 —— 不是必须做的事。
+          <b>清空语音缓存</b>：删掉本地全部音频 —— 等同于「合成记录」那栏的清空，两者是同一份数据。
+        </div>
       </div>
-    </section>
+    </details>
+
+    <details class="panel fold" id="p-voice-log">
+      <summary>运行日志<span class="tag" id="vs-log-tag"></span></summary>
+      <div class="fold-body">
+        <div class="hint" style="margin-top:0;margin-bottom:8px">
+          面板里看不到 console，这一栏就是排错入口：哪一句发出去了、打到哪、几毫秒、多大、缓存中没中。
+        </div>
+        <div id="vs-log" class="vlog"><div class="lgdim">（还没有记录）</div></div>
+        <div class="chips">
+          <button class="chip" id="c-log-copy">复制日志</button>
+          <button class="chip" id="c-log-clear">清空日志</button>
+        </div>
+      </div>
+    </details>
+
+    <details class="panel fold" id="p-voice-buzz">
+      <summary>振动音<span class="tag">未测试 · 慎用</span></summary>
+      <div class="fold-body">
+        <div class="hint" style="margin-top:0">
+          <b>这一档还没在真机上听过</b>，参数只验证到「代码能跑、数值合法」。它是纯 Web Audio
+          实时合成，不联网、不花钱，频率与强度直接跟着装置走。
+          <br><br>
+          做法是真实低频垫底（听不出来，但会让机身轻震）+ 谐波放在手机能出声的频段，
+          靠听觉补出低沉嗡鸣；吸吮式会自动压低低通，听感更闷更贴。
+          在语音开关里选中它才生效。
+        </div>
+      </div>
+    </details>
   </main>
 
   <!-- ============ 设置页 ============ -->
   <main class="stage" id="v-config" hidden>
+    <section class="panel" id="p-mount">
+      <h3>当前角色卡 · 装置装配<span class="tag off" id="wb-status-tag">检测中</span></h3>
+      <div class="hint" id="wb-status-note" style="margin-top:0">正在检查当前角色卡的世界书与注入状态…</div>
+      <div class="chips" style="margin-top:10px">
+        <button class="chip save" id="s-wear" type="button">装配到当前卡</button>
+        <button class="chip danger-btn" id="s-uninstall" type="button">拔出并彻底清理</button>
+      </div>
+      <details class="adv" id="s-mount-adv" style="margin-top:11px;padding-top:9px">
+        <summary>高级：单独控制世界书与单次注入</summary>
+        <div class="inner">
+          <div class="field">
+            <div class="lb"><b>每次生成注入实时状态</b><small>开：脚本发起生成时，先把当前状态放在提示词最前。<br>关：脚本发起生成也不再塞入装置状态。</small></div>
+            <div class="sw on" id="s-inject"><i></i></div>
+          </div>
+          <div class="field">
+            <div class="lb"><b>自动维护角色卡世界书</b><small>开：这张卡首次按「启动」或「装配」时把「TOY·LINK 装置设定」挂上并随设置更新。<br>关：脚本不再自动读写世界书。要彻底卸除请点上方「拔出并彻底清理」。</small></div>
+            <div class="sw on" id="s-wb"><i></i></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
     <section class="panel">
       <h3>与角色的联动</h3>
       <div class="field">
@@ -1330,21 +1534,6 @@ textarea{
       <div class="field">
         <div class="lb"><b>阶段跃迁必触发</b><small>进入新阶段与临界爆发不受冷却限制。</small></div>
         <div class="sw on" id="s-stage"><i></i></div>
-      </div>
-      <div class="field">
-        <div class="lb"><b>每次生成都告诉 AI 装置状态</b><small>开：点启动、切模式、催反应 —— 只要是脚本发起的那次生成，都会先把当前状态（戴在谁身上、什么模式、频率强度、第几阶段）放在提示词最前，面板和正文才对得上。<br>关：AI 完全不知道装置在跑，正文回到普通的角色扮演。</small></div>
-        <div class="sw on" id="s-inject"><i></i></div>
-      </div>
-      <div class="field">
-        <div class="lb"><b>让 AI 一直戴着</b><small>开：这张卡<b>第一次按下「启动」</b>时才装上去 —— 只翻牌看看、没动装置，卡上不会留下任何东西；装上之后，每次启动脚本都跟着你的设置更新它。这条管的是<b>你自己在酒馆输入框里打字</b>时 AI 知不知道（上面那条只管脚本发起的生成）。<br>关：脚本不再碰它。已经挂上的会留着继续生效，彻底卸载用下面那两颗按钮。</small></div>
-        <div class="sw on" id="s-wb"><i></i></div>
-      </div>
-      <div class="field col">
-        <div class="lb"><b>不玩了？</b><small>AI 认不认识这台装置，全看这张角色卡上有没有挂那本「TOY·LINK 装置设定」。<br>拔出来＝解绑并删除；戴上＝重新写好再挂回去。</small></div>
-        <div class="chips" style="margin-top:0">
-          <button class="chip" id="s-uninstall" type="button">拔出来擦干净</button>
-          <button class="chip" id="s-wear" type="button">重新戴上装置</button>
-        </div>
       </div>
     </section>
 
@@ -1429,17 +1618,19 @@ textarea{
       </div>
     </section>
 
-    <section class="panel">
-      <h3>状态快照（角色能看到的内容）</h3>
-      <textarea id="state-box" readonly></textarea>
-      <div class="hint">
-        这份文本写入聊天变量 <code>toy_state</code>，世界书条目用 <code>{{getvar::toy_state}}</code> 读取。
+    <details class="panel fold" id="p-state-snap">
+      <summary>状态快照（角色能看到的内容）<span class="tag off">调试</span></summary>
+      <div class="fold-body">
+        <textarea id="state-box" readonly style="margin-top:0"></textarea>
+        <div class="hint">
+          这份文本写入聊天变量 <code>toy_state</code>，世界书条目用 <code>{{getvar::toy_state}}</code> 读取。
+        </div>
+        <div class="chips">
+          <button class="chip" id="c-sync">立即同步变量</button>
+          <button class="chip" id="c-copy">复制快照</button>
+        </div>
       </div>
-      <div class="chips">
-        <button class="chip" id="c-sync">立即同步变量</button>
-        <button class="chip" id="c-copy">复制快照</button>
-      </div>
-    </section>
+    </details>
 
     <section class="panel">
       <h3>维护</h3>
@@ -1485,6 +1676,25 @@ textarea{
     <button class="tab" data-go="config"><b>⚙</b>设置</button>
   </nav>
 
+  <div id="holder-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hm-title">
+    <div class="hm-card">
+      <div class="hm-title" id="hm-title">这台装置戴在谁身上？</div>
+      <div class="hm-sub" id="hm-sub"></div>
+      <div id="hm-picker">
+        <div class="hm-lbl" id="hm-lbl">从当前对话 / 历史中识别到的角色（点选填入，再点或回车确认）</div>
+        <div class="hm-chips" id="hm-chips"></div>
+        <div class="hm-empty" id="hm-empty" hidden>暂未识别到具体角色名，直接在下方输入即可。</div>
+        <input class="txt" id="hm-input" type="text" maxlength="24" autocomplete="off" placeholder="输入具体角色名（例如：沈清岚）">
+      </div>
+      <div class="hm-btns">
+        <button class="hm-primary" id="hm-ok" type="button">装配并启动</button>
+        <button class="hm-sec" id="hm-skip" type="button" hidden>直接用卡名启动</button>
+        <button class="hm-sec" id="hm-local" type="button" hidden>仅本地试玩</button>
+        <button class="hm-sec" id="hm-cancel" type="button">取消</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast"></div>
 </div>
 
@@ -1493,8 +1703,8 @@ textarea{
   'use strict';
 
   /* 版本号：改动时改这里，构建脚本会把它写进脚本版与角色卡，并做版本备份 */
-  var VERSION = '1.13.59';
-  var BUILD_DATE = '2026-10-14';
+  var VERSION = '2.0.0';
+  var BUILD_DATE = '2026-12-02';
 
   /* ── 作用对象切到「自己」（装置戴在玩家身上）时替换的三条 ──
      其余条目统一用 {{char}} 宏，不需要为方向重写一遍。
@@ -1504,34 +1714,26 @@ textarea{
       content: [
         '【既成事实】',
         '__DEV__',
-        '它在此之前就已经戴上了。',
-        '来源不必交代：{{char}} 没问过，{{user}} 也没主动提，这件事在两人之间是默认的背景。',
-        '如果剧情里被问起，按 {{char}} 的性格临场给一句解释即可，说完就过去，不要展开成回忆段落。',
-        '',
-        '装置此刻是关闭的。遥控器在 {{char}} 手上，{{char}} 可以随时启动、切换模式、调整频率与强度。',
-        '{{user}} 无法自己关掉它。'
+        '它在此之前就已经戴上了，来源是两人默认的背景，不必展开回忆；若被问起按 {{char}} 性格一句带过。',
+        '遥控器在 {{char}} 手上，可随时启停与调档，{{user}} 无法自己关掉。当前是否开启及档位，一律以实时状态为准。'
       ].join('\n')
     },
     '③ 装置设定（关键词触发）': {
       content: [
         '【装置设定】',
         '{{char}} 手上有一只遥控器，能远程操控 {{user}} 身上的装置。__DEV__',
-        '',
-        '九种模式：脉冲（短促点动）、潮汐（绵长起伏）、心跳（两下连着的强震，后一下更重）、渐强（缓慢爬到顶再落下）、乱流（毫无规律，猜不到下一下）、撩拨（长时间空着，偶尔来一下）、暴雨（密集连击不留空隙）、临界（顶在高位再突然撤走）、冲刺（短时间直冲顶点，到顶后装置自动停下）。',
-        '频率决定节奏快慢，强度决定力度大小。低频高强是拖着磨，高频低强是细密的痒。',
-        '',
-        '{{user}} 无法自己关掉装置。开不开、开多大，全看 {{char}} 的心情。'
+        '九种模式：脉冲（短促点动）、潮汐（绵长起伏）、心跳（两下连震后拍更重）、渐强（缓升骤落）、乱流（毫无规律）、撩拨（长空隙轻点）、暴雨（密集无隙）、临界（顶高骤撤）、冲刺（直冲顶点爆发后切回常规模式并大幅减速）。',
+        '频率决定快慢，强度决定力度；低频高强是拖着磨，高频低强是细密的痒。{{user}} 无法自己关掉装置。'
       ].join('\n')
     },
     '⑨ 输出禁令（常驻）': {
       content: [
         '【输出禁令（优先级最高）】',
-        '· 不要出现这些词：系统、数据、变量、面板、界面、参数、状态同步。',
-        '· 不要复述上面的数字，用身体去表现它们。',
-        '· 被作用的是 {{user}}，不是你。写你的动作、手上的遥控器、你的表情和你说的台词；{{user}} 的外在反应可以写，但不要替他写内心想法。',
-        '· 节奏上每次只往前走一小步：这一回合的失控程度只比上一回合深一点，不要一口气写到底。',
-        '· 按 {{char}} 本来的性格来写，不要换成另一个人。',
-        '· {{char}} 没在强撑，所以不必嘴硬——这一局里，硬撑的是 {{user}}。'
+        '· 禁止出现“系统、数据、变量、面板、界面、参数、状态同步”等出戏词，禁止复述数字，用身体表现。',
+        '· 被作用的是 {{user}}，不是 {{char}}。写 {{char}} 的操控、神情与台词，写 {{user}} 看得见的外在反应，不替 {{user}} 写内心独白。',
+        '· 节奏每次只推进一小步，保持 {{char}} 原本性格；这一局里硬撑的是 {{user}}，{{char}} 不必嘴硬。',
+        '',
+        '__VIBE__'
       ].join('\n')
     }
   };
@@ -1541,23 +1743,16 @@ textarea{
     strategy: 'constant',
     keys: [],
     position: 'at_depth',
-    depth: 1,
+    depth: 2,
     role: 'system',
     order: 102,
     content: [
-      '【视角转换，优先级最高】',
-      '这一局里装置戴在 {{user}} 身上，遥控器在 {{char}} 手里——与下面各条默认写的方向相反。',
-      '读到下面任何一条时，把"被作用的那一方"一律理解成 {{user}}：',
-      '被震动、被刺激、出现身体反应的是 {{user}}，操控的一方是 {{char}}。',
-      '正文以外在表现为主：写 {{char}} 怎么调、怎么看、怎么说，写 {{user}} 身体上看得见的变化。'
+      '【视角锁定（优先级最高）】',
+      '本局装置戴在 {{user}} 身上，遥控器在 {{char}} 手里。所有涉及本装置的条目均按此归属执行：',
+      '被刺激、出现身体反应的是 {{user}}；操控、观察与决定档位的是 {{char}}。'
     ].join('\n')
   };
 
-  /* 紧贴最新消息的归属条目。
-     之所以要单独一条、还带纠错措辞：多轮对话有惯性——
-     头几轮如果写反了，后面每一轮都会照着前面继续写，
-     光靠"设定里写了什么"压不过已经落进聊天记录的事实。
-     这条用 at_depth 0 贴在最新消息前面，并且明说"前面写错了，从这里改"。 */
   var WB_ANCHOR = {
     name: '⓪ 装置归属（常驻，紧贴最新）',
     strategy: 'constant',
@@ -1567,68 +1762,48 @@ textarea{
     role: 'system',
     order: 110,
     content: [
-      '【装置归属 · 最高优先级，覆盖前面所有相反的内容】',
-      '装置戴在 {{char}} 身上。{{user}} 身上没有装置，{{user}} 手里只有遥控器。',
-      '被震动、被刺激、出现身体反应的是 {{char}}，不是 {{user}}。',
-      '不要写 {{user}} 的下腹、大腿、腰或皮肤下面有任何东西在动。',
-      '如果前面的楼层里出现过"贴着你""你的大腿发软"这类描写，那是写错了——'
-        + '从这条回复开始一律改成写 {{char}} 的身体，直接改过来，不要在回复里解释这件事。'
+      '【装置归属 · 最高优先级】',
+      '装置戴在 {{char}} 身上，{{user}} 身上没有装置，{{user}} 只握着遥控器。',
+      '被刺激并出现身体反应的是 {{char}}，不是 {{user}}；不要写 {{user}} 身上有任何装置在动。',
+      '若前文曾写反，从本轮起直接改为写 {{char}} 的身体，无需在正文解释。'
     ].join('\n')
   };
 
   var WB_ANCHOR_USER = {
     content: [
-      '【装置归属 · 最高优先级，覆盖前面所有相反的内容】',
-      '装置戴在 {{user}} 身上。{{char}} 身上没有装置，遥控器在 {{char}} 手里。',
-      '被震动、被刺激、出现身体反应的是 {{user}}；{{char}} 是操控的那一方。',
-      '写 {{char}} 怎么调遥控器、怎么看、怎么说；{{user}} 身体上看得到的变化可以写。',
-      '如果前面的楼层写反了，从这条回复开始纠正过来，不要在回复里解释这件事。'
+      '【装置归属 · 最高优先级】',
+      '装置戴在 {{user}} 身上，{{char}} 身上没有装置，遥控器在 {{char}} 手里。',
+      '被刺激的是 {{user}}，操控方是 {{char}}；写 {{char}} 的动作神情台词与 {{user}} 外在反应。',
+      '若前文曾写反，从本轮起直接纠正，无需在正文解释。'
     ].join('\n')
   };
 
-  /* ── 第三档「自己玩」（1.12.0）：装置戴在玩家身上，遥控器也在玩家自己手里 ──
-     起因是玩家反馈：玩世界卡、沙盒卡这类没有固定角色的卡，想自己戴只能选「TA 拿着遥控器」，
-     而 {{char}} 在这些卡上是世界名 / 旁白 / 系统，AI 就真的安排「系统」来捏遥控器。
-     所以这一档要写死三件事：没有人在操控；不许凭空安排人来拿遥控器；
-     {{char}} 是非人身份时用旁白视角写。覆盖 ①③⑨，外加 ⑩ 视角转换与 ⓪ 归属锚的 self 版。 */
   var WB_ENTRIES_ALT_SELF = {
     '① 既成事实（常驻）': {
       content: [
         '【既成事实】',
         '__DEV__',
-        '它在此之前就已经戴上了，是 {{user}} 自己戴的。遥控器也在 {{user}} 自己手里：开不开、开多大、什么时候关，全由 {{user}} 自己按。',
-        '没有任何人在操控，也没有人知道这件事。',
-        '不要凭空安排任何人物登场来拿遥控器，也不要让谁"捡到""抢走""接管"遥控器。',
-        '{{char}} 如果是旁白、世界、系统这类没有身体的身份，就用旁白视角写，不要把它写成站在 {{user}} 身边的一个人。',
-        '场景里如果本来就有别人，他们不知道装置的存在，只能注意到 {{user}} 外在的异样。',
-        '',
-        '装置此刻是关闭的。'
+        '装置是 {{user}} 自己戴上的，遥控器也在 {{user}} 自己手里，无人操控也无人知晓。',
+        '不要凭空安排人物来拿、抢或接管遥控器；{{char}} 若为旁白/世界/系统，保持旁白视角。',
+        '当前是否开启及档位，一律以实时状态为准。'
       ].join('\n')
     },
     '③ 装置设定（关键词触发）': {
       content: [
         '【装置设定】',
         '__DEV__',
-        '遥控器在 {{user}} 自己手里，别人碰不到，也不知道它的存在。',
-        '',
-        '九种模式：脉冲（短促点动）、潮汐（绵长起伏）、心跳（两下连着的强震，后一下更重）、渐强（缓慢爬到顶再落下）、乱流（毫无规律，猜不到下一下）、撩拨（长时间空着，偶尔来一下）、暴雨（密集连击不留空隙）、临界（顶在高位再突然撤走）、冲刺（短时间直冲顶点，到顶后装置自动停下）。',
-        '频率决定节奏快慢，强度决定力度大小。低频高强是拖着磨，高频低强是细密的痒。',
-        '',
-        '开不开、开多大、什么时候关，全看 {{user}} 自己按。不要替 {{user}} 改档位，也不要替 {{user}} 关掉它。'
+        '遥控器在 {{user}} 自己手里，外人碰不到也不知情。',
+        '九种模式：脉冲（短促点动）、潮汐（绵长起伏）、心跳（两下连震后拍更重）、渐强（缓升骤落）、乱流（毫无规律）、撩拨（长空隙轻点）、暴雨（密集无隙）、临界（顶高骤撤）、冲刺（直冲顶点爆发后切回常规模式并大幅减速）。',
+        '启停与档位全由 {{user}} 自己按，不要替 {{user}} 改档或关掉。'
       ].join('\n')
     },
     '⑨ 输出禁令（常驻）': {
       content: [
         '【输出禁令（优先级最高）】',
-        '· 不要出现这些词：系统、数据、变量、面板、界面、参数、状态同步。',
-        '· 不要复述上面的数字，用身体去表现它们。',
-        '· 这一局没有操控的人：装置和遥控器都在 {{user}} 自己身上。不要安排任何人登场来拿遥控器、调档位，或者"发现"装置。',
-        '· {{char}} 是旁白、世界、系统这类身份时，用旁白视角写；{{char}} 是具体的人、又正好在场时，也只是在场的人之一，同样不知道装置的事。',
-        '· 在场的人只能注意到 {{user}} 外在的异样：脸红、走神、话说一半、手里的事停了。他们可以问一句，不能看穿。',
-        '· 正文主体是 {{user}} 的身体感受、不自主的反应、周围环境（声音、别人的目光、手头正在做的事被打断），以及 {{user}} 在忍什么。',
-        '　这一档没有别人可写，所以允许写 {{user}} 的身体感受和心里的感受。',
-        '· 不要替 {{user}} 做主动决定：不替 {{user}} 改档位、不替 {{user}} 关掉装置、不替 {{user}} 说台词。不自主漏出来的气音、闷哼可以写。',
-        '· 节奏上每次只往前走一小步：这一回合的失控程度只比上一回合深一点，不要一口气写到底。',
+        '· 禁止出现“系统、数据、变量、面板、界面、参数、状态同步”等出戏词，禁止复述数字，用身体表现。',
+        '· 本局没有操控者：不要安排任何人来拿遥控器或发现装置；在场旁人只能注意到 {{user}} 外在异样。',
+        '· 允许写 {{user}} 的身体感受、不自主气音与环境互动，但不要替 {{user}} 改档、关机或说完整台词。',
+        '· 节奏每次只推进一小步，不要一口气写到底。',
         '',
         '__VIBE__'
       ].join('\n')
@@ -1640,26 +1815,21 @@ textarea{
     strategy: 'constant',
     keys: [],
     position: 'at_depth',
-    depth: 1,
+    depth: 2,
     role: 'system',
     order: 102,
     content: [
-      '【视角转换，优先级最高】',
-      '这一局里装置戴在 {{user}} 身上，遥控器也在 {{user}} 自己手里——与下面各条默认写的方向不同。',
-      '读到下面任何一条时，把"被作用的那一方"一律理解成 {{user}}，"操控的那一方"也是 {{user}} 自己。',
-      '下面写"{{char}} 被震、{{char}} 的身体、{{char}} 在忍"的句子，主语都换成 {{user}}；',
-      '写"{{char}} 怎么调遥控器、怎么看、怎么说""{{char}} 对 {{user}} 的反应"的句子，在这一档一律不适用——',
-      '不要为了套上这些句子去安排一个人来拿遥控器。'
+      '【视角锁定（优先级最高）】',
+      '本局装置与遥控器都在 {{user}} 自己身上，无任何操控者。所有涉及本装置的条目均以 {{user}} 为受作用主体，不安排他人接管遥控器。'
     ].join('\n')
   };
 
   var WB_ANCHOR_SELF = {
     content: [
-      '【装置归属 · 最高优先级，覆盖前面所有相反的内容】',
-      '装置戴在 {{user}} 身上，遥控器也在 {{user}} 自己手里。没有任何人在操控，也没有人知道。',
-      '被刺激、出现身体反应的是 {{user}}；档位全由 {{user}} 自己按。',
-      '不要安排 {{char}} 或任何人来拿遥控器、调档位、发现装置；{{char}} 是旁白一类的身份时，用旁白视角写。',
-      '如果前面的楼层写成有人拿着遥控器，那是写错了——从这条回复开始改回来，直接改，不要在回复里解释这件事。'
+      '【装置归属 · 最高优先级】',
+      '装置和遥控器都在 {{user}} 自己手里，无人操控、无人知情。',
+      '被刺激的是 {{user}}，档位全由 {{user}} 自己按；不要安排 {{char}} 或旁人拿遥控器或发现装置。',
+      '若前文写成有人操控，从本轮起直接改回，无需在正文解释。'
     ].join('\n')
   };
 
@@ -1752,35 +1922,47 @@ textarea{
   function devOf() { return Object.prototype.hasOwnProperty.call(DEV, S.dev) ? DEV[S.dev] : DEV.patch; }
   function hasDev(k) { return typeof k === 'string' && Object.prototype.hasOwnProperty.call(DEV, k); }
 
-  /* ⑨ 末尾那段「震还是吸」：默认版与 self 版的 ⑨ 用占位符 __VIBE__ 引用，吸吮式换成另一段 */
+  /* ⑨ 末尾那段「震还是吸」：默认版、user 版与 self 版的 ⑨ 均通过 __VIBE__ 引用 */
   var WB_VIBE_NOTE = [
     '【它是震，不是敲】',
-    '· 装置贴着皮肤高频震颤，感受是麻、酥、酸、发胀、一阵阵收不住，'
-      + '不是被什么东西敲打或撞击。',
-    '· 不要写「砰」「咚」「啪」「哐」这类撞击声，也不要写「砸」「捶」「碾」「钉」「撞开」'
-      + '这类动作 —— 这些会把震动写成打击。',
-    '· 声音方面：它只有极轻的嗡鸣，贴身时几乎听不出来。绝大多数情况下不需要描写声音；'
-      + '要写就写「嗡」这类持续的低频声，而且是被身体先感觉到、后来才注意到的那种。'
+    '· 装置高频震颤，感受是麻、酥、酸、发胀、一阵阵收不住，不是被敲打或撞击。',
+    '· 禁止写“砰、咚、啪、哐”等撞击声，也不要写“砸、捶、碾、钉、撞开”等打击动作。',
+    '· 声音极轻几乎听不见，多数时候不必写声音；要写只写贴身低频嗡鸣，不要写有节拍的闷响。'
   ].join('\n');
   var WB_SUCK_NOTE = [
     '【它是吸，不是震，也不是敲】',
-    '· 装置靠一下下的抽吸工作：吸紧、拉扯、含住又松开。感受是被吮住、被扯着、一阵阵发紧发胀，'
-      + '不是麻，也不是被什么东西敲打或撞击。',
-    '· 不要写「震」「颤」「嗡」「麻」这类震动的字眼；也不要写「砰」「咚」「啪」「哐」这类撞击声，'
-      + '和「砸」「捶」「碾」「钉」「撞开」这类动作。',
-    '· 声音方面：它几乎无声。绝大多数情况下不需要描写声音；'
-      + '要写就写极轻的、贴身的抽吸声，而且是被身体先感觉到、后来才注意到的那种。'
+    '· 装置靠抽吸工作：吸紧、拉扯、含住又松开，感受是被吮住与一阵阵发紧，不是发麻也不是敲击。',
+    '· 禁止写“震、颤、嗡、麻”和“砰、咚、啪、砸、捶、碾”等字眼；几乎无声，要写只写极轻的贴身抽吸声。'
+  ].join('\n');
+
+  /* 单模式手感速查：装置运行时只把当前激活模式的 1 句手感写进 toy_state，不再每轮常驻白喂 9 种模式 */
+  var MODE_FEEL = {
+    pulse: '一下一下短促点动，每拍之间留有空档，刚松口气就被点名。',
+    wave: '像潮水一层层漫上来，退下去时会不自觉去追，追不到比推上来更磨人。',
+    heart: '两下连着的震颤，后一下更重，节奏带跑呼吸（是震不是敲）。',
+    ramp: '缓慢爬到顶再骤然落下，每次落下都知道下一次会爬更高。',
+    chaos: '毫无规律猜不到下一拍，等待未知的紧绷比震动本身更折磨。',
+    tease: '长时间空着偶尔轻触一下就走，把人吊得发慌、忍不住主动去要。',
+    storm: '密集连击几乎不留空隙，密到没法完整思考和说话。',
+    edge: '一直顶在高位再整块撤走，瞬间的落空感最难熬。',
+    rush: '无铺垫直冲顶点的爆发式拉满，到顶后切回温和模式并大幅放慢后续累积。'
+  };
+
+  /* 语音开启且念正文对白时，才给 ⑤ 追加的对白格式约束；关语音时不绑架预设与角色卡文风 */
+  var WB_VOICE_DIALOGUE_ADDON = [
+    '',
+    '【语音对白约定（当前开启了正文语音朗读）】',
+    '· 嘴上说出口的话用「」包住、尽量独立成行；引号里只放台词，不放动作神态、模式名或装置声。',
+    '· 本轮安排 4 到 6 句短对白（每句 10-25 字），散落在各段动作之间，用标点和断字表现喘息停顿。'
   ].join('\n');
 
   /* =========================================================
    * 通用世界书设定
    *
-   * 脚本启动时会把这套设定写进一本世界书，并挂到当前角色卡。
-   * 这样把它装到任何角色卡上都能直接用，不必另外导世界书。
-   *
-   * 这里是「默认版」：装置作用在对方（角色）身上，不含任何特定角色的
-   * 性格、安全词、关系。角色卡自带的那版由角色卡构建脚本生成，
-   * 那边会在通用版基础上叠加角色专属条目。
+   * 精简常驻体积、消除与剧情大卡的冲突：
+   *   · 使用 __WEARER__ / __HOLDER__ 占位，生成世界书时按档位直接替成 {{char}}/{{user}}，免得模型脑内硬转；
+   *   · ⑥ 九种模式改为关键词触发，运行时仅在 toy_state 动态带当前模式那 1 句手感；
+   *   · ⑤ 改为「剧情并行 · 持续贯穿」，尊重角色卡原本的剧情推进与格式，严禁运行中提两句就失忆。
    * ======================================================= */
   var WB_NAME = 'TOY·LINK 装置设定';
 
@@ -1796,29 +1978,21 @@ textarea{
       content: [
         '【既成事实】',
         '__DEV__',
-        '它在此之前就已经戴上了。',
-        '来源不必交代：{{user}} 没问过，{{char}} 也没主动提，这件事在两人之间是默认的背景。',
-        '如果剧情里被问起，按 {{char}} 的性格临场给一句解释即可（一场没赢的赌局、朋友开的玩笑、一次冲动），说完就过去，不要展开成回忆段落。',
-        '',
-        '装置此刻是关闭的。{{user}} 手上有遥控器，可以随时启动、切换模式、调整频率与强度。',
-        '{{char}} 无法自己关掉它。'
+        '它在此之前就已经戴上了，来源是两人默认的背景，不必展开回忆；若被问起按 {{char}} 性格一句带过。',
+        '{{user}} 手上有遥控器，可随时启停与调档，{{char}} 无法自己关掉。当前是否开启及档位，一律以实时状态为准。'
       ].join('\n')
     },
     {
       name: '② 实时状态（常驻）',
       strategy: 'constant',
       keys: [],
-      position: 'before_character_definition',
-      depth: 4,
+      position: 'at_depth',
+      depth: 0,
       role: 'system',
-      order: 100,
+      order: 112,
       content: [
-        '【装置实时状态】',
-        '{{getvar::toy_state}}',
-        '',
-        '字段对照：运行 {{getvar::toy_on}}｜模式 {{getvar::toy_mode_name}}（{{getvar::toy_mode}}）｜频率 {{getvar::toy_hz}} Hz｜强度 {{getvar::toy_intensity}}%｜阶段 {{getvar::toy_stage}}·{{getvar::toy_stage_name}}｜累积 {{getvar::toy_arousal}}/100｜已持续 {{getvar::toy_elapsed}}｜累计临界 {{getvar::toy_peak}} 次',
-        '',
-        '状态为「已停止」时，只当作刚刚结束的余韵，不要写成正在发生的事。'
+        '【装置实时状态（紧贴本轮最高优先级）】',
+        '{{getvar::toy_state}}'
       ].join('\n')
     },
     {
@@ -1832,11 +2006,8 @@ textarea{
       content: [
         '【装置设定】',
         '{{user}} 手上有一只遥控器，能远程操控 {{char}} 身上的装置。__DEV__',
-        '',
-        '九种模式：脉冲（短促点动）、潮汐（绵长起伏）、心跳（两下连着的强震，后一下更重）、渐强（缓慢爬到顶再落下）、乱流（毫无规律，猜不到下一下）、撩拨（长时间空着，偶尔来一下）、暴雨（密集连击不留空隙）、临界（顶在高位再突然撤走）、冲刺（短时间直冲顶点，到顶后装置自动停下）。',
-        '频率决定节奏快慢，强度决定力度大小。低频高强是拖着磨，高频低强是细密的痒。',
-        '',
-        '{{char}} 无法自己关掉装置，只能开口求 {{user}}。'
+        '九种模式：脉冲（短促点动）、潮汐（绵长起伏）、心跳（两下连震后拍更重）、渐强（缓升骤落）、乱流（毫无规律）、撩拨（长空隙轻点）、暴雨（密集无隙）、临界（顶高骤撤）、冲刺（直冲顶点爆发后切回常规模式并大幅减速）。',
+        '频率决定快慢，强度决定力度；低频高强是拖着磨，高频低强是细密的痒。{{char}} 无法自己关掉，只能求 {{user}}。'
       ].join('\n')
     },
     {
@@ -1844,41 +2015,17 @@ textarea{
       strategy: 'constant',
       keys: [],
       position: 'at_depth',
-      depth: 5,
+      depth: 2,
       role: 'system',
       order: 96,
       content: [
-        '【强度档位对应的身体反应】',
-        '看 toy_intensity（此刻多用力）与 toy_stage（累积到哪一步）。两者都高时，按更高那一档写。',
-        '',
-        '轻 · 强度 1-35',
-        '　身体：皮肤表面发麻，像有细小的电流在爬；小腹深处泛出一丝酸；大腿内侧不自觉收紧。',
-        '　说话：句子还能说完，但末尾发飘；被问话时会慢半拍，要先"啊？"一声才回过神。',
-        '　动作：坐姿悄悄换重心；手指在桌沿上无意识地敲；膝盖并拢又松开。',
-        '　声音：呼吸比平时深；偶尔一声很轻的吸气；吞咽的声音变得明显；衣料摩挲声变多。',
-        '',
-        '中 · 强度 36-65',
-        '　身体：热从下腹往上漫，耳根和脖子发烫；腰开始使不上力，坐不住也站不直；腿根发软。',
-        '　说话：一句话要分两三次才说完；尾音发颤，说到一半会突然停住；开始用短句敷衍（"没事""等一下"）。',
-        '　动作：手去找支撑物，抓扶手、抓衣角、抓桌沿；上半身前倾或者整个塌下去；脚趾蜷起来。',
-        '　声音：压着的鼻音；从齿缝里漏出的气音；偶尔一声没憋住的小声哼；布料的摩擦声。',
-        '',
-        '重 · 强度 66-85',
-        '　身体：整条腿在抖，膝盖并不拢；小腹一阵阵抽紧；视线失焦，眼前发白；皮肤浮起一层薄汗。',
-        '　说话：说不出完整的句子，只剩碎片和重复的音节；叫名字、讨饶，或者干脆失语；字与字之间全是喘。',
-        '　动作：弓背、蜷缩、抓紧什么就不放手；额头抵在某处；想合腿却合不上；眼泪开始往外冒。',
-        '　声音：连续的呜咽；气声和实音搅在一起；牙关打颤的细碎响声；呼吸变成短促的抽气。',
-        '',
-        '极限 · 强度 86-100',
-        '　身体：意识被搅成一片白；肌肉不受控地痉挛；下腹缩成一团；什么都抓不住，也放不开。',
-        '　说话：只剩气音和单字，叫不出完整的名字；或者反复念同一个音。',
-        '　动作：身体弓成一张拉满的弦；四肢挣动；脚背绷直；指甲掐进掌心。',
-        '　声音：破碎的呜咽；被咬碎的哭腔；呼吸几乎没有节律；偶尔一声拔高的尖叫又断在半路。',
-        '',
-        '同一档里也要有起伏，不要一路平推。写到最狠的那一处，停一下，再让 {{char}} 喘过一口气。',
-        '',
-        '【女性身体的特性】没有明确的不应期：一波刚落，下一波就能接上。累积值回落之后反而比之前更敏感，'
-          + '所以不要把顶点写成"结束"，它是下一轮更容易被推上去的起点，余韵还没过去就已经能重新累积。'
+        '【强度档位 × 身体反应（仅装置运行或刚停机余韵时参照）】',
+        '综合强度与阶段，取更高一档；同档也要有起伏，写到最狠处留一口喘息：',
+        '· 轻（1-35）：表层发麻微酸、腿内侧暗自收紧；说话尾音略飘、慢半拍；悄悄换重心、轻吸气与吞咽。',
+        '· 中（36-65）：热从小腹上漫到耳根、腰软腿酸；句子分两三截才说完、用短句敷衍；找支撑物扶着、蜷脚趾、漏出压低的鼻音与气音。',
+        '· 重（66-85）：整条腿发抖、小腹阵阵抽紧、皮肤浮薄汗；话语碎成单字与讨饶；弓背蜷缩、眼角发潮、连续呜咽抽气。',
+        '· 极限（86-100）：意识泛白、肌肉不受控痉挛；只剩气音与断续单字；脚背绷直、四肢挣动、破碎哭腔。',
+        '【女性身体】无不应期，一波刚落下一波即可接上；顶点回落后反而更敏感，不是结束而是下一轮起点。'
       ].join('\n')
     },
     {
@@ -1886,68 +2033,38 @@ textarea{
       strategy: 'constant',
       keys: [],
       position: 'at_depth',
-      depth: 3,
+      depth: 1,
       role: 'system',
       order: 98,
       content: [
-        '【正文写什么】',
-        '这一轮正文的主体是 {{char}} 的反应。剧情推进不是重点，环境白描也不是。',
-        '大致篇幅：{{char}} 的身体与语言反应占七成，环境与声音占两成，其余一成。',
-        '',
-        '每一条反应都要落实：',
-        '· 落实到部位——是腰、腿根、小腹，还是喉咙在动。',
-        '· 落实到程度——抖是轻微的还是压不住的；喘是深一口，还是连着几下短抽。',
-        '· 落实到应对——在忍、在藏、在转移话题，还是已经放弃了。',
-        '· 环境跟着动——碰倒了什么、布料蹭出什么声音、屋子里的嗡鸣什么时候换了节奏。',
-        '',
-        '【对白单独标出来——引号里的每一句都会被念成声音】',
-        '· 谁说的话就用「」包住，一句一行。引号外面的字是给人读的，引号里面的字是要被念出来的。',
-        '· 引号里只放嘴上说出口的话。动作、神态、心里想的，都写在引号外面。',
-        '· 引号里不许放别的东西：模式名（脉冲、潮汐、心跳、渐强、乱流、撩拨、暴雨、临界、冲刺）、'
-          + '频率、强度、阶段名，以及装置与环境的声音（嗡鸣、电流声、马达声）都不能进引号。'
-          + '写"他把档位拨到暴雨"，不要写"他把档位拨到「暴雨」"；写"嗡鸣声又密了一层"，不要给它加引号。',
-        '· 反过来，{{char}} 这一轮真正说出口的话要一句不漏地写进引号里——漏掉的那句，装置就没法念。',
-        '',
-        '【对白要够数 —— 引号里的每一句都会变成声音】',
-        '· 这一轮至少写 4 句说出口的话，4 到 6 句最合适，不要只给一两句。',
-        '· 每句 10-25 字，宁短勿长：一句一口气能说完，用省略号或破折号断开，不要写成大段独白。',
-        '· 散在各段里，随动作和反应一起往外漏，不要堆成一段连续对话。',
-        '· 谁在说话就写谁的：{{char}} 的台词，以及被作用的人不自主漏出来的气音、闷哼、半句没说完的话，都算。',
-        '· 只有引号里的话会被念出来。心里想的、动作神态、环境描写都不算数，写再多也变不成声音。',
-        '',
-        '【用断句写呼吸，不要用形容词写呼吸】',
-        '· 喘、哽、说不下去，都让标点和重复的字自己表现出来：写"不……不行……你、你慢点"，'
-          + '不要写"她上气不接下气地说了声不行" —— 后者念出来是平的，前者才有停顿。',
-        '· 一句对白只装一个情绪。又求饶又撒娇又骂人的长句，念出来会糊成一团。',
-        '· 对白紧跟着动作写：谁动到哪一下、这时候嘴里漏出什么，连着写；'
-          + '不要先铺完一大段描写，最后在段末堆一串引号。',
-        '',
-        '不要写结论句。不写"{{char}}很舒服""{{char}}受不了了""{{char}}彻底沦陷了"。',
-        '要写能让人自己得出这个结论的东西：抓住扶手的指节、断在喉咙里的半句话、脚背绷直的弧度。'
+        '【装置与剧情融合铁律（防割裂 · 防半途失忆）】',
+        '· 【运行中 = 锁定当下实时场景，禁止大跨度跳时间】：只要实时状态为「运行中」，本轮必须停留在**当前实时场景与连续时段（几分钟至半小时内）**把过程写实——**严禁写到一半突然跳过数小时或切去第二天**，避免正文已进下一天而面板装置仍在运转的割裂！（若预设含“跳过无聊时间/直接切镜”规则，装置运行期间须暂时压后。）',
+        '· 保留角色卡原有文风、性格与排版标签（<content>、状态栏、折叠块等），把要推进的对话、冲突或心理博弈留在**当前这一场景内**展开；若含同一时段的附带视角或隐藏剧情，也须同步保持 __WEARER__ 身上装置仍在持续工作。',
+        '· 【从头贯穿到尾】：当前模式与阶段的体感必须覆盖**正文开头、中段直至结尾最后一段**的呼吸停顿、步态重心、抓握支撑与语气破绽，严禁只写前半段后半段就当装置不存在。',
+        '· 【已停止 / 待机 = 彻底放行】：一旦实时状态变为「已停止」或「待机」，立刻解除时段锁定，完全按角色卡原节奏自由推进与跨天跳跃（刚停机那一轮可留一笔余韵）。',
+        '· 落笔到具体部位、程度、忍耐应对与环境细节，不写“受不了了”“彻底沦陷了”等空洞结论句。'
       ].join('\n')
     },
     {
-      name: '⑥ 九种模式各自是什么感觉（常驻）',
-      strategy: 'constant',
-      keys: [],
+      name: '⑥ 九种模式各自是什么感觉（关键词触发）',
+      strategy: 'selective',
+      keys: ['脉冲', '潮汐', '心跳', '渐强', '乱流', '撩拨', '暴雨', '临界', '冲刺', '模式'],
       position: 'at_depth',
       depth: 7,
       role: 'system',
       order: 94,
       content: [
-        '【九种模式各自是什么感觉（看 toy_mode_name）】',
-        '脉冲：一下一下地点，每一下之间有空档。身体会本能地跟着节奏绷紧又松开，最怕的是那点空档——刚放松就被点名。',
-        '潮汐：像水一层层漫上来，退下去的时候人会不自觉地去追，追不到比被推上去还难受。',
-        '心跳：两下连着来，后一下比前一下更重。它是震，不是敲 —— 感受是那两下之间的空档被拉长，'
-          + '身体会自动跟着这个节奏起伏，久了连呼吸都被带跑。',
-        '渐强：慢慢爬到顶，然后突然落下。每一次落下都比上一次更难熬，因为已经知道接下来要爬多高。',
-        '乱流：没有规律，猜不到下一拍落在哪。身体一直没法放松，等的过程中比真的来的时候更折磨。',
-        '撩拨：长时间空着，偶尔轻轻碰一下就走。累积得慢，但人会被吊得发慌，开始主动去要。',
-        '暴雨：几乎不留空隙，密到没法思考。很快会失去说话的能力，只剩喘。',
-        '临界：一直顶在很高的位置，然后整个撤走。那一下的落空比任何强度都磨人。',
-        '冲刺：短时间直冲顶点。没有铺垫、没有台阶，上来就是最密的节奏，一路把人推到底；到顶之后装置会自己停下，要再来一次得重新按启动。这一档的写法是一次性的爆发，不是慢慢积累——从第一句就在往顶点压，最后给一个完整的顶点。',
-        '',
-        '模式只决定"怎么给"，强度决定"给多重"，阶段决定"{{char}} 已经到了哪一步"。三者配合着写，不要只写震动本身。'
+        '【九种模式手感参考（当前激活模式已在实时状态中给出）】',
+        '· 脉冲：' + MODE_FEEL.pulse,
+        '· 潮汐：' + MODE_FEEL.wave,
+        '· 心跳：' + MODE_FEEL.heart,
+        '· 渐强：' + MODE_FEEL.ramp,
+        '· 乱流：' + MODE_FEEL.chaos,
+        '· 撩拨：' + MODE_FEEL.tease,
+        '· 暴雨：' + MODE_FEEL.storm,
+        '· 临界：' + MODE_FEEL.edge,
+        '· 冲刺：' + MODE_FEEL.rush,
+        '模式定“怎么给”、强度定“多重”、阶段定“已累积到哪一步”，三者配合写。'
       ].join('\n')
     },
     {
@@ -1955,36 +2072,32 @@ textarea{
       strategy: 'constant',
       keys: [],
       position: 'at_depth',
-      depth: 6,
+      depth: 2,
       role: 'system',
       order: 95,
       content: [
-        '【累积阶段（看 toy_stage / toy_arousal）】',
-        '第 1 阶段·适应（0-21）：呼吸略乱，走神，腿不自觉并拢，还能把话说完整。',
-        '第 2 阶段·升温（22-47）：语速忽快忽慢，耳根发烫，手指抓紧身边的东西，尾音发抖。',
-        '第 3 阶段·攀升（48-73）：句子碎掉，腰塌下去，得扶着什么才稳，压不住的轻哼往外漏。',
-        '第 4 阶段·濒临（74-92）：意识被节奏牵着走，眼角发潮，口齿不清，开始求人。',
-        '第 5 阶段·临界（93 以上）：理智断线，只剩本能反应。',
-        '',
-        '强度很高但阶段还低，说明刚开始不久：{{char}} 想硬撑，但撑得很勉强，破绽全在细节里。'
+        '【累积阶段（装置运行时参照，看阶段与累积值）】',
+        '1·适应(0-21)：呼吸略乱、走神并腿，话还能说完。',
+        '2·升温(22-47)：耳根发烫、语速失稳、尾音发颤、手抓身边物体。',
+        '3·攀升(48-73)：句子变碎、腰塌下去需扶物、漏出压不住的轻哼。',
+        '4·濒临(74-92)：意识被节奏牵走、眼角发潮、口齿不清、开始服软。',
+        '5·临界(93+)：理智断线，只剩本能反应。',
+        '强度高而阶段低时，写 __WEARER__ 硬撑的勉强与细节破绽。'
       ].join('\n')
     },
     {
       name: '⑧ 临界与停机（关键词触发）',
       strategy: 'selective',
-      keys: ['临界', '高潮', '去了', '停手', '停'],
+      keys: ['临界', '高潮', '去了', '停手', '停', '冲刺'],
       position: 'at_depth',
-      depth: 4,
+      depth: 2,
       role: 'system',
       order: 93,
       content: [
         '【临界爆发】',
-        'toy_peak 增加、或状态里出现「临界爆发」时，说明 {{char}} 刚被推到顶点。',
-        '写法：先是几秒的空白，然后是脱力的抽搐、止不住的眼泪和破碎的气音，四肢发软，来不及收拾自己。',
-        '爆发之后累积值回落，装置仍在运转，余韵还没过去下一轮就已经开始爬升，此时 {{char}} 比之前更敏感、更没力气抵抗。',
-        '',
+        '出现「临界爆发」或「冲刺完成」时，写 __WEARER__ 被推到顶点的几秒空白、脱力抽搐、眼泪与破碎气音。女性爆发回落后若装置仍在运转，余韵未散便更敏感；男性见身体特性中的不应期。',
         '【停机】',
-        '装置停止后，写 {{char}} 悬在半空的空虚、身体残留的余颤，和 {{char}} 对 {{user}} 的反应：撒娇、埋怨，或者还没缓过来的沉默。'
+        '装置刚停止时，写悬空的失落感、残留余颤与缓过神后的反应（撒娇、埋怨或沉默）。'
       ].join('\n')
     },
     {
@@ -1992,16 +2105,14 @@ textarea{
       strategy: 'constant',
       keys: [],
       position: 'at_depth',
-      depth: 2,
+      depth: 1,
       role: 'system',
       order: 99,
       content: [
         '【输出禁令（优先级最高）】',
-        '· 不要出现这些词：系统、数据、变量、面板、界面、参数、状态同步。',
-        '· 不要复述上面的数字，用身体去表现它们。',
-        '· 不要替 {{user}} 行动，不要替 {{user}} 说话，也不要替 {{user}} 决定剧情走向。',
-        '· 节奏上每次只往前走一小步：这一回合的失控程度只比上一回合深一点，不要一口气写到底。',
-        '· {{char}} 还在强撑，就写出强撑的破绽；已经放弃抵抗，就写 {{char}} 怎么被推着走。',
+        '· 禁止出现“系统、数据、变量、面板、界面、参数、状态同步”等出戏词，禁止复述数字，用身体表现。',
+        '· 不要替 {{user}} 行动、说话或决定剧情走向。',
+        '· 节奏每次只往前推一小步：强撑时写破绽，失守时写如何被推着走。',
         '',
         '__VIBE__'
       ].join('\n')
@@ -2011,264 +2122,79 @@ textarea{
       strategy: 'constant',
       keys: [],
       position: 'at_depth',
-      depth: 3,
+      depth: 2,
       role: 'system',
       order: 92,
       content: [
-        '【一次反应要写成一条链，不是几个点】',
-        '一条完整的感受按这个顺序铺开。少了中间任何一层，读起来都会是「局部速写」而不是「身临其境」。',
-        '',
-        '一、起点 —— 震感落在哪儿',
-        '　写清部位，也写清那是什么感觉。同一个部位，参数不同手感就不同：',
-        '　低频是拖着磨、有推的余地；高频是细密的痒、躲不开；强度低时只有表面发麻，',
-        '　强度上去之后才会一路酸到深处。不要只写「她被震动」，写震动在做什么。',
-        '',
-        '二、传导 —— 它往哪走',
-        '　感受不会停在一个点上。写它怎么漫出去：从下腹往上一路烧到耳根，',
-        '　从腰窝往下沉到尾椎，从腿根散到脚趾蜷起来。这一层决定现场感。',
-        '',
-        '三、对抗 —— 身体在做什么',
-        '　不是被动挨着。写下意识的反应：并腿、绷紧、挪重心、抓身边的东西、',
-        '　把到嘴边的话咽回去、假装若无其事。越是克制，破绽越值得写。',
-        '',
-        '四、失守 —— 控制在哪里断',
-        '　按累积值（toy_arousal）和阶段（toy_stage）来，不要跳过台阶：',
-        '　还能把话说完整 → 说话开始断句 → 只能出气音和单字 → 只剩本能反应。',
-        '　每一条回复只比上一条深一点点，把后面的空间留给下一轮。',
-        '',
-        '五、外显 —— 别人看得见什么',
-        '　呼吸的深浅、声音碎到什么程度、手抓着什么、眼神往哪里躲、',
-        '　皮肤和衣料是湿是皱。外部表现比内心陈述可信得多，能写外面就不要写里面。',
-        '',
-        '【几条要守住的】',
-        '· 不要一口气写到底。递进的价值在于还有下一步，写满了就没有下一步了。',
-        '· 不要写结论句。不写「{{char}} 受不了了」，写抓住扶手的指节发白。',
-        '· 液体、失控之类的表现，看这张卡的人物和这个场景是否涉及。不涉及就别硬加 ——',
-        '  通用条目写的是「可以有」，不是「必须有」。',
-        '· 模式名只描述手感，不要当成动作。比如「心跳」指的是两下连震的节奏，'
-          + '不是心脏在跳，更不是有人在敲。'
+        '【感受链（装置运行时展开层次）】',
+        '1. 起点：落点部位与参数手感（低频拖磨、高频细痒、高强深入酸胀）。',
+        '2. 传导：从落点漫向小腹、腰窝、尾椎、耳根或腿根脚趾。',
+        '3. 对抗：并腿、绷紧、挪重心、强装无事，越克制破绽越抓人。',
+        '4. 失守与外显：按阶段递进，把重心落在呼吸、语速、手势、眼神、汗意与衣料痕迹上；液体等表现按场景自然取舍，不硬加。',
+        '· 模式名只写手感不当实体动作（如“心跳”是双拍节奏，不是敲打）。'
       ].join('\n')
     }
   ];
 
-  /* ── ④ 的男性身体版 ──
-     被作用者的身体是男性时，整条 ④ 换成这一版。
-     男女的差异不在"强度"上，而在顶点之后：女性可以接着来，
-     男性有一次性的不应期，顶点之后继续刺激会变成难受而不是享受。
-     这一点必须写进条目，否则模型会照着女性那套写连续高潮。 */
+  /* ── ④ 的男性身体版 ── */
   var WB_BODY_MALE = [
-    '【强度档位对应的身体反应（男性身体）】',
-    '看 toy_intensity（此刻多用力）与 toy_stage（累积到哪一步）。两者都高时，按更高那一档写。',
-    '',
-    '轻 · 强度 1-35',
-    '　身体：皮肤表面发麻，像有细小的电流在爬；小腹深处泛起一阵酸胀；下体开始有反应，但还压得住；会不自觉想并腿。',
-    '　说话：句子还能说完，但末尾发飘；被问话时会慢半拍；会刻意把话头引到别的事情上。',
-    '　动作：坐姿换重心；手指无意识地收紧又松开；手往腿边放了一下又收回去。',
-    '　声音：呼吸比平时深；偶尔一声很轻的吸气；吞咽的声音变得明显。',
-    '',
-    '中 · 强度 36-65',
-    '　身体：热往下沉，会阴一阵阵发紧；小腹连着后腰绷起来；坐不住也站不直；额角开始出汗。',
-    '　说话：一句话要分两三次才说完；尾音发颤；开始用短句敷衍（"嗯""等一下"）。',
-    '　动作：手去找支撑物，抓桌沿、抓衣角；上半身前倾或者整个塌下去；膝盖分开又并上；下意识调整坐姿。',
-    '　声音：压着的鼻音；从齿缝里漏出的气音；憋住的一两声闷哼；布料的摩擦声。',
-    '',
-    '重 · 强度 66-85',
-    '　身体：整条腿在抖；会阴与后腰缩成一团；小腹紧得发酸；呼吸彻底乱了；指尖发凉。',
-    '　说话：说不出完整的句子，只剩碎片和重复的音节；开始求人，或者干脆不说话了；字与字之间全是喘。',
-    '　动作：弓背、蜷缩、抓紧什么就不放手；额头抵在某处；脚背绷直；腰往前顶又收回去。',
-    '　声音：连续的闷哼；气声和实音搅在一起；牙关打颤的细碎响声；呼吸变成短促的抽气。',
-    '',
-    '极限 · 强度 86-100',
-    '　身体：意识被搅成一片白；全身肌肉不受控地绷紧又松开；下腹和后腰缩成一块；顶点来得很快，几乎没有预兆。',
-    '　说话：只剩气音和单字；叫不出完整的名字；或者反复念同一个音。',
-    '　动作：身体弓成一张拉满的弦；四肢挣动；手死死攥住什么；指甲掐进掌心。',
-    '　声音：破碎的气音；压在喉咙里的低哼；呼吸几乎没有节律。',
-    '',
-    '同一档里也要有起伏，不要一路平推。写到最狠的那一处，停一下，再让 {{char}} 喘过一口气。',
-    '',
-    '【男性身体的特性】有不应期，这一点必须写准：',
-    '· 顶点是一次性的释放，不要写成连续高潮。到达之后会有几分钟到十几分钟的不应期，'
-      + '那段时间里身体是钝的，继续刺激只会变成酸胀和难受，而不是再来一次。',
-    '· 顶点之后如果装置还在运转，写的应该是"过载、想让它停下"，不是"还想再来"。',
-    '· 女性能一波接一波、累积值回落之后更敏感，男性不行——回落之后是疲惫和敏感过头，'
-      + '要写这段恢复期怎么把余韵拖长，而不是立刻爬第二波。',
-    '· 冲刺模式在男性身上是"一次干净利落到底"，到顶停下之后要写出那口终于松下来的气。'
+    '【强度档位 × 男性身体反应（仅装置运行或刚停机余韵时参照）】',
+    '综合强度与阶段，取更高一档；同档也要有起伏：',
+    '· 轻（1-35）：表层发麻、小腹深处酸胀、下体起反应但还压得住；说话尾音略飘、试图转移话题；换坐姿、轻吸气吞咽。',
+    '· 中（36-65）：热往下沉、会阴发紧、后腰绷起、额角出汗；句子分几截、短句敷衍；找支撑物、反复调整坐姿、压低鼻音与闷哼。',
+    '· 重（66-85）：整条腿发抖、会阴与后腰缩紧、呼吸彻底乱掉、指尖发凉；话语破碎或沉默讨饶；弓背蜷缩、腰微顶又收回、连续闷哼抽气。',
+    '· 极限（86-100）：意识泛白、全身绷紧又松开、顶点来得骤然；只剩气音单字；身体弓起、死攥支撑物、低哑急喘。',
+    '【男性身体】有明确不应期：顶点是一次性释放，不要写成连续高潮；之后若继续刺激只剩酸胀过载与想让它停下，恢复期写疲惫与过度敏感。'
   ].join('\n');
 
-  /* ── 「忍耐 · 假装镇定」：关掉「露骨描写」之后的另一套 ──
-     体内的感觉、生理机制、液体与痉挛一概不写，全部落在外部可观察的表现上。
-     换的不是措辞，是描写的因果方向：由「体内在发生什么」改成「对周围世界
-     失去了多少控制」。手比嘴诚实，声音比表情诚实。
-     ④⑧⑪ 整条换掉，⑤⑦⑨ 在末尾追加段落（见 WB_PLAIN_ADDON）。
-     注意：这一套只在脚本自动建的那本世界书里生效；用的是角色卡自带世界书时，
-     靠状态注入里那条同款禁令兜底。 */
+  /* ── 「忍耐 · 假装镇定」：关掉「露骨描写」之后的另一套 ── */
   var WB_BODY_PLAIN_F = [
-    '【强度档位对应的外部表现（忍耐 · 假装镇定）】',
-    '看 toy_intensity（此刻多用力）与 toy_stage（累积到哪一步）。两者都高时，按更高那一档写。',
-    '这一档不写体内感觉，不写任何生理机制。全部落在外面：呼吸、姿态、手在做什么、',
-    '话说得完不完整、声音从哪里出来，以及对周围事物的失手。',
-    '',
-    '轻 · 强度 1-35',
-    '　身体：坐姿悄悄换了重心，又换回来；膝盖并拢过一次又松开；呼吸比平时深半拍。',
-    '　说话：句子还能说完，末尾有点飘；被问话时会慢半拍，先「啊？」一声才回过神。',
-    '　动作：手指在桌沿上无意识地敲；伸手去端杯子，指尖在杯壁上停了一下。',
-    '　声音：偶尔一声很轻的吸气；吞咽的声音比平时明显；衣料摩挲的声音变多了。',
-    '',
-    '中 · 强度 36-65',
-    '　身体：耳根和脖子泛红，盖不住的那一小块最显眼；不再靠着椅背，坐得比刚才直，直得有点用力。',
-    '　说话：一句话要分两三次才说完；尾音发颤，说到一半会突然停住，再若无其事地接上；',
-    '　　　　开始用短句敷衍（「没事」「等一下」）。',
-    '　动作：手要找东西扶着，抓扶手、抓衣角、抓桌沿；伸手去拿什么，半路改成扶住桌边。',
-    '　声音：压着的鼻音；从齿缝里漏出的气音；偶尔一声没憋住的小声哼；布料的摩擦声。',
-    '',
-    '重 · 强度 66-85',
-    '　身体：整条腿在抖，膝盖并不拢；低头把脸藏进头发或袖口；额角一层薄汗。',
-    '　说话：说不出完整的句子，只剩碎片和重复的音节；叫名字、讨饶，或者干脆不说话了；',
-    '　　　　字与字之间全是喘。',
-    '　动作：弓背、蜷缩、抓紧什么就不放手；额头抵在某处；想合腿却合不上。',
-    '　声音：连续的呜咽；气声和实音搅在一起；牙关打颤的细碎响声；呼吸变成短促的抽气。',
-    '',
-    '极限 · 强度 86-100',
-    '　身体：整个人挂在支撑物上；肌肉不受控地绷紧又松开；周围的东西开始遭殃 ——',
-    '　　　　杯子倒了，手机摔在地上没人捡，手边的纸张被攥成一团。',
-    '　说话：只剩气音和单字，叫不出完整的名字；或者反复念同一个音；',
-    '　　　　也有人会突然说一句完全无关的话，像是在给自己找台阶。',
-    '　动作：身体弓成一张拉满的弦；四肢挣动；脚背绷直；指甲掐进掌心。',
-    '　声音：破碎的呜咽；被咬碎的哭腔；呼吸几乎没有节律；偶尔一声拔高的尖叫又断在半路。',
-    '',
-    '同一档里也要有起伏，不要一路平推。写到最狠的那一处，停一下，再让人喘过一口气。',
-    '',
-    '【这一档的看点不是爽，是还在装】',
-    '· 被作用的一方一直在努力把这件事演成没发生：嘴硬、转移话题、硬撑着做原来的事。',
-    '　越接近失控，破绽越该落在动作和语言上。',
-    '· 不要写「高潮」「受不了了」「彻底沦陷了」这类结论句，写让人自己得出这个结论的东西：',
-    '　发白的指节、断在半截的话、从扶手上滑下去的手。',
-    '· 顶点写成「装不住了」的那一下，不写体内的爆发过程。',
-    '',
-    '【顶点之后】不要写成「结束」：落空之后很快又会被推上去，所以接下来的挣扎是',
-    '「以为过去了、结果没有」，撑的样子一次比一次勉强。'
+    '【强度档位 × 外部表现（忍耐 · 假装镇定）】',
+    '只写看得见听得见的外部失控，不写体内感觉、生理机制与液体；全篇重心是“还在硬装”：',
+    '· 轻（1-35）：悄悄换重心、并拢又松开膝盖；答话慢半拍、尾音发飘；端杯子手顿住、吞咽变明显。',
+    '· 中（36-65）：耳根泛红、脊背挺得过直；一句话分几截说完并硬撑敷衍；伸手拿东西半路改成扶桌边、漏出极轻气音。',
+    '· 重（66-85）：腿抖并拢不住、低头藏脸、额角薄汗；句子彻底碎掉或失语；弓背抓紧支撑物、呼吸变成短促抽气。',
+    '· 极限（86-100）：整个人挂在支撑物上、碰倒身边物件；只剩单字气音或强行说无关话找台阶；破碎呜咽。',
+    '【顶点之后】只写“装不住了”的那一下与收拾场面；落空后很快再被推上去，越撑越勉强。'
   ].join('\n');
 
   var WB_BODY_PLAIN_M = [
-    '【强度档位对应的外部表现（男性身体 · 忍耐 · 假装镇定）】',
-    '看 toy_intensity（此刻多用力）与 toy_stage（累积到哪一步）。两者都高时，按更高那一档写。',
-    '这一档不写体内感觉，不写任何生理机制。全部落在外面：呼吸、姿态、手在做什么、',
-    '话说得完不完整、声音从哪里出来，以及对周围事物的失手。',
-    '',
-    '轻 · 强度 1-35',
-    '　身体：坐姿换了重心，手往腿边放了一下又收回去；呼吸比平时深。',
-    '　说话：句子还能说完，末尾发飘；被问话时慢半拍；会刻意把话头引到别的事情上。',
-    '　动作：手指无意识地收紧又松开；站起来又坐回去。',
-    '　声音：偶尔一声很轻的吸气；吞咽的声音变得明显。',
-    '',
-    '中 · 强度 36-65',
-    '　身体：额角开始出汗；膝盖分开又并上；后背绷得很紧。',
-    '　说话：一句话要分两三次才说完；尾音发颤；开始用短句敷衍（「嗯」「等一下」）。',
-    '　动作：手去找支撑物，抓桌沿、抓衣角；上半身前倾，或者整个塌下去；反复调整坐姿。',
-    '　声音：压着的鼻音；从齿缝里漏出的气音；憋住的一两声闷哼；布料的摩擦声。',
-    '',
-    '重 · 强度 66-85',
-    '　身体：整条腿在抖；呼吸彻底乱了；指尖发凉；肩背绷成一条线。',
-    '　说话：说不出完整的句子，只剩碎片和重复的音节；开始求人，或者干脆不说话了；',
-    '　　　　字与字之间全是喘。',
-    '　动作：弓背、蜷缩、抓紧什么就不放手；额头抵在某处；手死死抵在桌沿上，指节发白。',
-    '　声音：连续的闷哼；气声和实音搅在一起；牙关打颤的细碎响声；呼吸变成短促的抽气。',
-    '',
-    '极限 · 强度 86-100',
-    '　身体：整个人撑不住地压下去；肌肉不受控地绷紧又松开；顶点来得很快，几乎没有预兆。',
-    '　说话：只剩气音和单字，叫不出完整的名字；反复念同一个音；或者突然闭嘴，谁也撬不开。',
-    '　动作：身体弓成一张拉满的弦；四肢挣动；手死死攥住什么；指甲掐进掌心。',
-    '　声音：破碎的气音；压在喉咙里的低哼；呼吸几乎没有节律。',
-    '',
-    '同一档里也要有起伏，不要一路平推。写到最狠的那一处，停一下，再让人喘过一口气。',
-    '',
-    '【这一档的看点不是爽，是还在装】',
-    '· 全程在演「什么都没发生」：把话接回去、假装在忙、反过来问一句。',
-    '　越接近失控，破绽越落在动作和语言上 —— 手比嘴诚实，声音比表情诚实。',
-    '· 不写体内感觉，不写生理机制，也不写「高潮」「受不了了」这类结论句。',
-    '· 顶点写成「装不住了」的那一下：话断在半句、整个人僵住，然后才是脱力和收拾自己。',
-    '',
-    '【顶点之后】顶点是一次性的释放，不要写成连续高潮。到了之后写的是「想让它停下来」：',
-    '想站起来、想找个借口走开、手已经伸向遥控器又收回去。恢复期写疲惫与敏感过头，',
-    '不要立刻爬第二波。'
+    '【强度档位 × 外部表现（男性 · 忍耐 · 假装镇定）】',
+    '只写看得见听得见的外部失控，不写体内感觉与生理机制；全篇重心是“演成什么都没发生”：',
+    '· 轻（1-35）：换重心、手放腿边又收回；答话慢半拍、刻意岔开话题；呼吸变深、吞咽明显。',
+    '· 中（36-65）：额角出汗、后背绷直、反复调整坐姿；句子断续用短句敷衍；找桌沿支撑、压住闷哼。',
+    '· 重（66-85）：整条腿发抖、肩背绷紧、指尖发凉；句子碎掉或紧闭嘴不说话；弓背死抵桌沿、连续低哼抽气。',
+    '· 极限（86-100）：撑不住压低身子、肌肉骤然绷紧；只剩气音单字或彻底闭嘴；压在喉咙里的低喘。',
+    '【顶点之后】顶点是一次性释放，不要写连续高潮；只写“装不住了”的僵住、脱力与急着找借口走开、想让它停下来。'
   ].join('\n');
 
-  /* ⑧ 的忍耐版：顶点与停机都不写体内过程，只写「装不住」与收拾 */
+  /* ⑧ 的忍耐版（区分女性可接续 vs 男性不应期，消除内部矛盾） */
   var WB_PEAK_PLAIN = [
-    '【临界爆发】',
-    'toy_peak 增加、或状态里出现「临界爆发」时，说明被作用的一方刚被推到顶点。',
-    '这一档不写体内的爆发过程，写「装不住了」的那一下：话断在半句、身体从支撑物上滑下去、',
-    '几秒里发不出任何声音。接下来是脱力、发愣、手抖、眼泪，来不及收拾自己 ——',
-    '看得见的狼狈全留着，看不见的一概不写。',
-    '爆发之后累积值回落，装置仍在运转，余韵还没过去下一轮就已经开始爬升，',
-    '此时比之前更敏感、更没力气抵抗，而表面那层撑也薄得多了。',
-    '',
-    '【停机】',
-    '装置停止后，写悬在半空的落空、身体残留的余颤，和对 {{user}} 的反应：撒娇、埋怨，',
-    '或者还没缓过来的沉默。'
+    '【临界爆发（忍耐档）】',
+    '不写体内过程，只写“装不住了”的那一下：话断在半句、手从支撑物滑落、几秒失声，随后脱力发愣、手抖与狼狈收拾。若装置仍在运转，很快再度撑不住。',
+    '【停机】写悬空的落空感、残留余颤与缓神后的反应。'
   ].join('\n');
 
-  /* ⑪ 的忍耐版：感受链改成「失控链」，链条整条架在外面 */
+  var WB_PEAK_PLAIN_M = [
+    '【临界爆发（男性 · 忍耐档）】',
+    '不写体内过程，只写一次性释放时“装不住了”的骤然僵住、话断在半句与脱力；之后进入疲惫与过度敏感的恢复期，不再写连续高潮，若装置仍在转则满心只想找借口走开或让它停下。',
+    '【停机】写终于松下来的那口气、残留余颤与狼狈收拾。'
+  ].join('\n');
+
+  /* ⑪ 的忍耐版：失控链架在外部 */
   var WB_CHAIN_PLAIN = [
-    '【一次反应要写成一条链，不是几个点】',
-    '这一档不写体内的感受，链条全部架在外面。按下面的顺序铺开，少了中间任何一层，',
-    '读起来都会是「局部速写」而不是「身临其境」。',
-    '',
-    '一、落点 —— 装置在做什么，人怎么接住',
-    '　不看体内，看外面的接法：手里的动作停了半拍、话音落空、身上的重心挪了一下、呼吸换了个节奏。',
-    '　同一个参数，接法不一样：低频是拖着磨，人会一直分神；高频是细密的痒，躲不开也停不下；',
-    '　强度上去之后才开始真的撑不住。不要只写「被震了」，写震到的时候那个人在做什么。',
-    '',
-    '二、蔓延 —— 从哪儿开始藏不住',
-    '　看不见的部分靠「遮」来写：低头、把脸藏进头发、用手背压住嘴、把椅子往后拖一点、抓住衣摆往下拉。',
-    '　这一层决定现场感：遮哪儿，就说明哪儿出了问题。',
-    '',
-    '三、对抗 —— 还在假装无事',
-    '　写应对：把话接回去、假装在忙、主动换话题、睁着眼睛说「我没事」，甚至反过来问 {{user}} 一句。',
-    '　越是克制，破绽越值得写：手比嘴诚实，声音比表情诚实。',
-    '',
-    '四、失守 —— 控制在哪里断',
-    '　按累积值（toy_arousal）和阶段（toy_stage）来，不要跳过台阶：',
-    '　还能把话说完整 → 说话开始断句 → 只能出气音和单字 → 只剩本能反应。',
-    '　每一条回复只比上一条深一点点，把后面的空间留给下一轮。',
-    '',
-    '五、外显 —— 别人看得见什么',
-    '　呼吸的深浅、声音碎到什么程度、手抓着什么、眼神往哪里躲、皮肤和衣料是湿是皱；',
-    '　还有周围被弄乱的痕迹：碰倒的杯子、歪掉的靠垫、被攥出褶子的纸。',
-    '　外部表现比内心陈述可信得多，能写外面就不要写里面。',
-    '',
-    '【几条要守住的】',
-    '· 不写体内感觉、不写生理机制、不写液体，也尽量不要直接说「高潮」；只写看得见、听得见的东西。',
-    '· 不要一口气写到底。递进的价值在于还有下一步，写满了就没有下一步了。',
-    '· 不要写结论句。不写「受不了了」，写抓住扶手的指节发白。',
-    '· 模式名只描述手感，不要当成动作。比如「心跳」指的是两下连震的节奏，'
-      + '不是心脏在跳，更不是有人在敲。'
+    '【外部失控链（忍耐档 · 装置运行时参照）】',
+    '1. 落点接法：动作停半拍、话音落空、挪重心、呼吸乱拍。',
+    '2. 遮掩破绽：低头藏脸、压嘴、拽衣摆——越想遮哪儿越显眼。',
+    '3. 硬装对抗：接回话头、假装在忙、说“我没事”，手比嘴诚实、声音比表情诚实。',
+    '4. 递进外显：按阶段逐步失守，借呼吸、碎句、汗意与弄乱的物件表现，不写体内感觉与结论句。'
   ].join('\n');
 
-  /* ⑤⑦⑨ 不改写整条，只在末尾追加：这三条的骨架对两档都成立 */
+  /* ⑤⑦⑨ 忍耐档追加段 */
   var WB_PLAIN_ADDON = {
-    '⑤ 正文写什么（常驻）': [
-      '',
-      '',
-      '【这一档的篇幅】',
-      '外部可观察的反应占七成（动作、语言完整度、声音、表情、对周围事物的失手），',
-      '环境与被弄乱的痕迹占两成，其余一成。'
-    ].join('\n'),
-    '⑦ 累积阶段（常驻）': [
-      '',
-      '',
-      '【忍耐】每个阶段都要把「还在装」写出来，而且装得一次比一次勉强：',
-      '第 1、2 阶段还有余力掩饰；第 3 阶段开始遮不住；第 4、5 阶段连掩饰的动作都做不完整。'
-    ].join('\n'),
-    '⑨ 输出禁令（常驻）': [
-      '',
-      '',
-      '【忍耐 · 假装镇定（优先级最高）】',
-      '· 不写体内感觉、不写生理机制、不写液体，也不写痉挛、收缩这类内部反应。',
-      '· 不写「高潮」「受不了了」「沦陷」这类结论，用外部表现让它自己成立。',
-      '· 顶点只写「装不住了」的那一下，以及之后怎么把场面收拾回来。',
-      '· 全篇的主体是「在忍」：手比嘴诚实，声音比表情诚实。'
-    ].join('\n')
+    '⑤ 正文写什么（常驻）': '\n· 【忍耐档】全篇只写外部可观察的表现（动作、语速、声音、表情与失手痕迹），不写体内感觉。',
+    '⑦ 累积阶段（常驻）': '\n· 【忍耐档】每阶段都要写出“还在装”：1-2 阶段尚能掩饰，3 阶段开始遮不住，4-5 阶段连掩饰动作都做不完整。',
+    '⑨ 输出禁令（常驻）': '\n【忍耐 · 假装镇定（优先级最高）】\n· 不写体内感觉、生理机制、液体或内部收缩；不写“高潮”“受不了了”等结论句；顶点只写“装不住了”与收拾。'
   };
 
   /* =========================================================
@@ -2278,6 +2204,9 @@ textarea{
   var clamp = function (v, a, b) { return v < a ? a : (v > b ? b : v); };
   var round = function (v, n) { var p = Math.pow(10, n || 0); return Math.round(v * p) / p; };
   var pad2 = function (n) { return (n < 10 ? '0' : '') + n; };
+  /* 脚本版里有外层宿主 DOC / WIN（酒馆页面本体）；单文件预览时两者不存在，统一经这两个入口安全回退 */
+  function hostDoc() { return (typeof DOC !== 'undefined' && DOC) ? DOC : document; }
+  function hostWin() { return (typeof WIN !== 'undefined' && WIN) ? WIN : window; }
   function toast(msg, ms) {
     var box = $('#toast');
     var el = document.createElement('div');
@@ -2504,7 +2433,7 @@ textarea{
     {
       id: 'rush', name: '冲刺', rec: 72, gain: 30.0, oneShot: true,
       icon: '<path d="M13 2 4 14h6l-1 8 11-15h-7zM11 4l-5 8h4l-1 6"/>',
-      desc: '短时间直冲顶点，到顶后装置自动停下',
+      desc: '短时间直冲顶点，到顶后切回常规模式并大幅减速',
       env: function (t, p) {
         // 一路压在高位，只留很浅的起伏，不给她喘息的台阶
         var wob = 0.86 + 0.14 * Math.sin(t * 7.3);
@@ -2540,6 +2469,7 @@ textarea{
   var S = {
     on: false,
     mode: 'wave',
+    prevMode: 'wave',  // 进入「冲刺」前的常规模式，冲刺完成后切回，避免卡在锁定的冲刺档循环
     freq: 42,          // 1..100 滑杆值
     pow: 62,           // 1..100 滑杆值
     limit: 30,         // 分钟，0 为不限
@@ -2569,13 +2499,14 @@ textarea{
     hapticFollow: false, // 跟随震动：装置运行时按频率一直震。默认关，理由见 HAP.fire 注释
     audio: false,
     inject: true,
-    /* 两个东西管的是两件事，别混：
-         manageWb —— 脚本要不要**继续维护**世界书（建库、挂绑定、跟着设置更新）。开关，默认开。
-         wbOpt    —— 玩家对这张卡表达过"我不装"（点过「拔出来擦干净」）。默认 false，没有面板开关，
-                     它是那颗按钮留下的记录：没有它，下次启动脚本会把书又建回来，按钮就白点了。
-       syncWorldbook 里两者任一为真都不动手：关开关 = 脚本不管了；拔过 = 这张卡不要。 */
+    /* 装配控制：
+         manageWb   —— 脚本要不要自动维护当前卡的世界书。
+         wbOptCards —— 按角色卡名记录"这张卡已拔出清理、不要自动再装"（只存全局+本机，绝不被旧聊天覆盖）。
+         wbOpt      —— 当前卡是否已拔出的运行时镜像（兼容旧逻辑）。 */
     manageWb: true,
     wbOpt: false,
+    wbOptCards: {},
+    holderHist: {},    // 按角色卡名记录玩家选过/填过的角色名，方便多人卡一键换人
     target: 'char',    // char：装置在对方（角色）身上、遥控器在玩家手里；user：装置在玩家身上、遥控器在角色手里；self：装置和遥控器都在玩家这
     holder: '',        // 「对方是谁」：非空时代替角色卡名（世界卡 / 多人卡用）
     dev: 'patch',      // 装置形态：DEV 表里的键
@@ -2686,6 +2617,180 @@ textarea{
   function charName() {
     var h = (typeof S.holder === 'string') ? S.holder.trim() : '';
     return h || rawCharName();
+  }
+  /* 当前角色卡标识（用于按卡隔离"拔出不装"状态，不跨卡互相覆盖） */
+  function cardKey() {
+    return rawCharName();
+  }
+  function isCardOptOut() {
+    var k = cardKey();
+    return !!(S.wbOptCards && S.wbOptCards[k]);
+  }
+  function setCardOptOut(flag) {
+    if (!S.wbOptCards || typeof S.wbOptCards !== 'object') S.wbOptCards = {};
+    var k = cardKey();
+    if (flag) S.wbOptCards[k] = true;
+    else delete S.wbOptCards[k];
+    S.wbOpt = !!flag;
+  }
+  /* 判断当前角色卡名是不是"剧情大卡 / 系统卡 / 多人卡"（往往不是某个具体人名）。
+     若未填「对方是谁」，装置会把卡名当成佩戴人，需在启动时弹窗选人/填名。 */
+  function looksLikeSystemCard(name) {
+    var s = String(name || '').trim();
+    if (!s || s === '角色') return false;
+    return s.length >= 10 || /计划|模拟|世界|系统|精修|版本|多人|合集|剧场|学园|学院|校园|事务所|片场|往事|物语|纪事|定制|改造|攻略|沙盒|剧本|场景|群像|后宫|养成|江湖|七日|之路|simulator|world|rpg|\d+\.\d+/i.test(s);
+  }
+  function rawUserName() {
+    var n = '';
+    try { var f = th('getUserName'); if (f) n = String(f() || '').trim(); } catch (e) { /* noop */ }
+    if (!n) {
+      try { n = String((typeof SillyTavern !== 'undefined' && SillyTavern && SillyTavern.name1) || '').trim(); } catch (e) { /* noop */ }
+    }
+    if (!n) {
+      try {
+        var ctx = typeof SillyTavern !== 'undefined' && SillyTavern && typeof SillyTavern.getContext === 'function' ? SillyTavern.getContext() : null;
+        if (ctx && ctx.name1) n = String(ctx.name1).trim();
+      } catch (e) { /* noop */ }
+    }
+    return n;
+  }
+  function rememberHolder(name) {
+    var v = String(name || '').trim();
+    if (!v) return;
+    if (!S.holderHist || typeof S.holderHist !== 'object') S.holderHist = {};
+    var k = cardKey();
+    var arr = Array.isArray(S.holderHist[k]) ? S.holderHist[k].slice() : [];
+    var idx = arr.indexOf(v);
+    if (idx >= 0) arr.splice(idx, 1);
+    arr.unshift(v);
+    if (arr.length > 8) arr.length = 8;
+    S.holderHist[k] = arr;
+  }
+  var CAND_SURNAMES = '赵钱孙李周吴郑王冯陈褚卫蒋沈韩杨朱秦尤许何吕施张孔曹严华金魏陶姜戚谢邹喻水窦章云苏潘葛范彭郎鲁韦马苗凤花方俞任袁柳史唐费薛雷贺倪汤殷罗毕安常乐于时傅齐康伍余元卜顾孟平黄和穆萧尹姚邵汪祁毛禹狄米贝明戴谈宋茅庞熊纪舒屈项祝董梁杜阮蓝闵席季强贾路江童颜郭梅盛林钟徐邱骆高夏蔡田樊胡凌霍万柯卢莫房干解应宗丁宣邓郁单洪包左石崔吉龚程邢滑裴陆荣翁荀羊惠甄曲封芮储靳松井段富巫乌焦巴弓谷车侯全班仰秋仲伊宫宁仇暴甘厉武符刘景詹束龙叶司黎印宿白怀蒲从索赖卓蒙池乔能闻党翟谭贡劳姬申扶堵冉宰桑桂濮牛寿通边燕尚农温别庄晏柴阎慕连习艾鱼容向古易慎廖庾居步都耿满弘匡国文寇广东欧利蔚越隆师巩聂晁勾融冷辛阚简饶空曾沙养鞠丰巢关查荆红游竺权盖益桓';
+  var CAND_STOP = {
+    '第一':1,'第二':1,'第三':1,'第四':1,'第五':1,'第六':1,'第七':1,'第八':1,'第九':1,'第十':1,
+    '自己':1,'我们':1,'你们':1,'他们':1,'她们':1,'大家':1,'别人':1,'对方':1,'玩家':1,'角色':1,
+    '主角':1,'女主':1,'男主':1,'苦主':1,'黄毛':1,'闺蜜':1,'妻子':1,'女友':1,'丈夫':1,'男友':1,
+    '系统':1,'旁白':1,'世界':1,'制作':1,'今天':1,'明天':1,'昨天':1,'上午':1,'下午':1,'晚上':1,
+    '傍晚':1,'清晨':1,'深夜':1,'周末':1,'周一':1,'周二':1,'周三':1,'周四':1,'周五':1,'周六':1,'周日':1,
+    '时候':1,'地方':1,'东西':1,'刚才':1,'现在':1,'突然':1,'已经':1,'还是':1,'应该':1,'可以':1,
+    '不是':1,'没有':1,'一起':1,'一下':1,'一边':1,'一些':1,'一样':1,'一个':1,'不过':1,'而且':1,
+    '然后':1,'最后':1,'开始':1,'之后':1,'之前':1,'里面':1,'外面':1,'旁边':1,'对面':1,'客厅':1,
+    '厨房':1,'卧室':1,'主卧':1,'餐厅':1,'玄关':1,'沙发':1,'餐桌':1,'手机':1,'微信':1,'展厅':1,
+    '商场':1,'公寓':1,'工作室':1,'休息室':1,'事务所':1,'男厕':1,'园区':1,'教堂':1,'计划':1,'阶段':1,
+    '剧情':1,'主线':1,'支线':1,'状态':1,'档案':1,'日志':1,'装置':1,'遥控':1,'模式':1,'频率':1,
+    '强度':1,'累计':1,'日常':1,'推进':1,'抵抗':1,'高潮':1,'包皮':1,'精液':1,'白浆':1,'温柔':1,
+    '清冷':1,'端庄':1,'成熟':1,'老实':1,'深情':1,'猥琐':1,'粗壮':1,'呼吸':1,'声音':1,'心跳':1,
+    '身体':1,'大腿':1,'小腿':1,'脚趾':1,'脚掌':1,'裸足':1,'臭脚':1,'底裤':1,'裙摆':1,'衬衫':1,
+    '皮鞋':1,'尾戒':1,'空调':1,'番茄':1,'牛排':1,'咖啡':1,'图纸':1,'水压':1,'管道':1,'隐藏':1,
+    '实时':1,'当前':1,'核心':1,'人物':1,'关系':1,'姓名':1,'名字':1,'老师':1,'师傅':1,'老板':1
+  };
+  var CAND_BAD_END = /[的了着过吗呢吧啊哦嘛么区楼室间厅门口边处上下里外前后中内感度率值力气味声光线面点段章节回次日天年月时分秒版卡书表单图照片件物品具器衣裙裤鞋袜脚手腿腰胸嘴眼脸头发心情意态状况景场局路街园院馆店车床椅桌柜灯窗墙地男女人者员生师姐哥妹弟叔姨爷奶总长]/;
+  /* 从当前卡的历史选择、最近对话楼层和卡绑定世界书里自动提取候选角色名（最多 8 个），供启动弹窗一键点选 */
+  function guessCharCandidates() {
+    var skip = {};
+    var rawC = rawCharName(); if (rawC) skip[rawC] = true;
+    var rawU = rawUserName(); if (rawU) skip[rawU] = true;
+    var scores = {};
+    function okName(s) {
+      var t = String(s || '').trim();
+      if (!t || skip[t] || CAND_STOP[t]) return false;
+      if (/[0-9#§【】\[\]<>《》()（）:：,，。!！?？\/\\|·*_\s]/.test(t)) return false;
+      if (/^[\u4e00-\u9fa5]+$/.test(t)) {
+        if (t.length < 2 || t.length > 4) return false;
+        if (CAND_BAD_END.test(t.charAt(t.length - 1))) return false;
+        if (/^(老|小|大|阿|第|一|二|三|四|五|六|七|八|九|十|每|某|这|那|该|本|原|新|旧)/.test(t)) return false;
+        return true;
+      }
+      return /^[A-Za-z][A-Za-z '\-]{1,15}$/.test(t);
+    }
+    function bump(name, pts) {
+      var t = String(name || '').trim();
+      if (!okName(t)) return;
+      scores[t] = (scores[t] || 0) + pts;
+    }
+    function scanText(txt, weight) {
+      if (!txt) return;
+      var s = String(txt)
+        .replace(/<TOY>[\s\S]*?<\/TOY>/gi, '')
+        .replace(/<danmu>[\s\S]*?<\/danmu>/gi, '');
+      var m;
+      // 1) 显式标签：女主：沈清岚 / [苏蔓·闺蜜 / 沈清岚（28岁）
+      var r1 = /(?:女主|女主角|主要角色|出场人物|角色名|姓名|名字|妻子|女友|恋人|闺蜜|女配|目标|连带女性)[^\n：:【\[]{0,8}[：:【\[]\s*([\u4e00-\u9fa5]{2,4})/g;
+      while ((m = r1.exec(s)) !== null) bump(m[1], 8 * weight);
+      var r2 = /([\u4e00-\u9fa5]{2,3})\s*[（(]\s*\d{2}\s*岁/g;
+      while ((m = r2.exec(s)) !== null) bump(m[1], 8 * weight);
+      var r3 = /\[([\u4e00-\u9fa5]{2,3})\s*[·•｜|]/g;
+      while ((m = r3.exec(s)) !== null) bump(m[1], 7 * weight);
+      // 2) 高频中文姓名主语（常见姓氏 + 1-2 字，紧跟动作/助词）
+      var r4 = /([\u4e00-\u9fa5]{2,3})(?=的|正|在|是|把|将|从|已|没|却|被|也|又|还|只|就|微|轻|缓|低|抬|转|站|坐|走|说|笑|问|看|听|咬|皱|伸|靠|停|喘|抓|按|贴|眼|脸|嘴|手|脚|腿|身|心|头|耳|双|小|（|\()/g;
+      while ((m = r4.exec(s)) !== null) {
+        if (CAND_SURNAMES.indexOf(m[1].charAt(0)) >= 0) bump(m[1], 1 * weight);
+      }
+    }
+    // 1) 最近 12 条聊天记录（同时也从用户消息里兜底捕获玩家名，避免把玩家自己列进候选）
+    try {
+      var lastId = BRIDGE.lastMsgId();
+      var getM = th('getChatMessages');
+      if (getM && lastId >= 0) {
+        var lo = Math.max(0, lastId - 11);
+        var arr = getM(lo + '-' + lastId) || [];
+        for (var i = 0; i < arr.length; i++) {
+          if (arr[i] && (arr[i].role === 'user' || arr[i].is_user) && arr[i].name) {
+            skip[String(arr[i].name).trim()] = true;
+          }
+        }
+        for (var j = 0; j < arr.length; j++) {
+          if (arr[j] && arr[j].message) scanText(arr[j].message, 1);
+        }
+      }
+    } catch (e) { /* noop */ }
+    // 2) 当前角色卡的描述与开场白（第 0 轮也能识别固定多角色卡里的人物）
+    try {
+      var ctx = typeof SillyTavern !== 'undefined' && SillyTavern && typeof SillyTavern.getContext === 'function' ? SillyTavern.getContext() : null;
+      var ch = ctx && ctx.characters && ctx.characters[ctx.characterId];
+      if (ch) {
+        if (ch.description) scanText(String(ch.description).slice(0, 3000), 1.5);
+        if (ch.first_mes) scanText(String(ch.first_mes).slice(0, 2000), 1);
+      }
+    } catch (e) { /* noop */ }
+    // 3) 当前角色卡绑定的世界书（跳过 TOY·LINK 自身世界书）
+    try {
+      var cwb = th('getCharWorldbookNames');
+      var gwb = th('getWorldbook');
+      if (cwb && gwb) {
+        var cur = cwb('current') || {};
+        var bks = (cur.primary ? [cur.primary] : []).concat(Array.isArray(cur.additional) ? cur.additional : []);
+        for (var b = 0; b < bks.length; b++) {
+          var bn = String(bks[b] || '');
+          if (!bn || bn === WB_NAME || /TOY[·\-]LINK/i.test(bn)) continue;
+          var ents = gwb(bn);
+          if (!Array.isArray(ents)) continue;
+          for (var e = 0; e < ents.length && e < 60; e++) {
+            var ks = (ents[e].strategy && ents[e].strategy.keys) || ents[e].key || [];
+            for (var kk = 0; kk < ks.length; kk++) {
+              var kw = String(ks[kk] || '').trim();
+              if (okName(kw) && (/^[A-Za-z]/.test(kw) || CAND_SURNAMES.indexOf(kw.charAt(0)) >= 0)) bump(kw, 3);
+            }
+          }
+        }
+      }
+    } catch (e) { /* noop */ }
+
+    var out = [];
+    function pushUniq(nm) {
+      var t = String(nm || '').trim();
+      if (!t || skip[t] || out.indexOf(t) >= 0) return;
+      out.push(t);
+    }
+    if (S.holder) pushUniq(S.holder);
+    var hist = (S.holderHist && S.holderHist[cardKey()]) || [];
+    for (var h = 0; h < hist.length; h++) pushUniq(hist[h]);
+    Object.keys(scores)
+      .filter(function (k) { return !skip[k] && scores[k] >= 3; })
+      .sort(function (a, b) { return scores[b] - scores[a]; })
+      .forEach(function (k) { pushUniq(k); });
+    return out.slice(0, 8);
   }
   /* 装置戴在谁身上 / 遥控器在谁手里。三档各不相同，凡是要写主语的地方走这两个，别直接用 charName()。
      forUi=true 给面板上的字用（玩家看，叫「你」）；默认给 AI 看的提示词用（叫「玩家」——
@@ -2926,7 +3031,7 @@ textarea{
       return (h >>> 0).toString(36);
     }
     function vkey(text, voice) {
-      return hashStr([S.ttsModel, voice || S.ttsVoice, S.ttsFormat, S.ttsSpeed, S.target, text].join('|'));
+      return hashStr([S.ttsPlatform, S.ttsModel, voice || S.ttsVoice, S.ttsFormat, S.ttsSpeed, S.target, text].join('|'));
     }
     function cached(k) {
       if (cache[k]) return Promise.resolve(cache[k]);
@@ -3108,11 +3213,11 @@ textarea{
     }
 
     /* ---------- 送去合成前，标记怎么处理 ----------
-       多数平台（Fish、OpenAI）不认识方括号标记，念出来会变成噪音 —— 一律删掉。
-       MiniMax 是例外：它认「（全角括号）」的插词，而且官方只认固定一张表。
-       不在表里的（[whispering]、[颤抖] 这类）如果原样转过去会被当正文念出来，
-       所以只转换认识的，其余一律删 —— 宁可少一点语气，也不要念出噪音。
-       另外这张表只在 speech-2.8 系列上生效，换别的模型全删。 */
+       按平台与模型分流，避免有效情绪标签被误删、也避免不支持的平台把标记当正文念出噪音：
+         · Fish Audio S2 / S2.1（主推）：原生支持 [方括号] 情绪/呼吸控制，完整保留，多行保留换行；
+         · Fish Audio s1（旧代）：官方用 (圆括号) 情绪标记，自动把 [...] 转为 (...)；
+         · MiniMax speech-2.8：仅支持官方白名单里的全角括号插词（（breath）等），其余删掉；
+         · MiniMax 旧版 / OpenAI / 其他平台：不认方括号标记，一律剥离。 */
     var MM_FX = {
       '气声': 'breath', '喘息': 'pant', '抽气': 'gasps', '吸气': 'inhale', '呼气': 'exhale',
       '笑': 'laughs', '轻笑': 'chuckle', '咳嗽': 'coughs', '清嗓': 'clear-throat',
@@ -3128,6 +3233,15 @@ textarea{
     });
 
     function stripMarks(s) { return String(s == null ? '' : s).replace(/\[[^\]]*\]\s*/g, ''); }
+
+    function fishMarks(s) {
+      var mdl = String(S.ttsModel || '').trim().toLowerCase();
+      var raw = String(s == null ? '' : s).replace(/[ \t\u3000]{2,}/g, ' ').trim();
+      if (mdl === 's1') {
+        return raw.replace(/\[([^\]]+)\]/g, '($1)');
+      }
+      return raw;
+    }
 
     function miniMarks(s) {
       var mdl = String(S.ttsModel || '');
@@ -3145,11 +3259,13 @@ textarea{
         .replace(/^[ \t\u3000]+/, '').replace(/[ \t\u3000]{2,}/g, ' ').trim();
     }
 
-    /* 一份台词送去合成前的清洗：去掉方括号标记（MiniMax 换成括号插词），多行并成一句 */
+    /* 一份台词送去合成前的清洗：Fish 保留（s1 转圆括号）、MiniMax 2.8 转全角插词、其余剥离 */
     function speakText(plat, text) {
-      var one = (plat === 'minimax') ? miniMarks : stripMarks;
+      var isFish = (plat === 'fish');
+      var one = isFish ? fishMarks : ((plat === 'minimax') ? miniMarks : stripMarks);
+      var sep = isFish ? '\n' : '，';
       var s = String(text || '').split(/[\r\n]+/).map(function (l) { return one(l).trim(); })
-        .filter(Boolean).join('，');
+        .filter(Boolean).join(sep);
       if (!s) s = one(text).trim();
       return s;
     }
@@ -3172,8 +3288,7 @@ textarea{
       }
       var url = c.endpoint;
       var vv = voice || S.ttsVoice;
-      /* 多行台词原样送去合成（模型会按行/句切分），但每行的情绪标记要先处理掉。
-         具体怎么处理见上面 speakText —— MiniMax 换全角括号插词、其余平台删掉。 */
+      /* 送去合成前按平台适配情绪标记（Fish S2 保留 [...]、s1 转 (...)、MiniMax 2.8 转全角插词、其余剥离）。 */
       var speak = speakText(c.plat, text);
       var k = vkey(text, vv);
       var t0 = Date.now();
@@ -3205,7 +3320,10 @@ textarea{
         vlog('  → 鉴权头：' + authHdr + ' ｜ 其余头：' + (hdrNames || '无'), 'step');
         vlog('  → 请求体字段：' + Object.keys(body).join(', ') + '（' + nBytes(JSON.stringify(body)) + ' 字节）', 'step');
         var lines = String(text || '').split(/[\r\n]+/).filter(function (x) { return x.trim(); });
-        if (lines.length > 1) vlog('  → 多行台词 ' + lines.length + ' 行，合成时并成一句（去掉标记）', 'step');
+        if (lines.length > 1) {
+          vlog('  → 多行台词 ' + lines.length + ' 行（'
+            + (c.plat === 'fish' ? '保留情绪标记' : (c.plat === 'minimax' ? '按 MiniMax 规则转换标记' : '已剥离标记')) + '）', 'step');
+        }
 
         return fetch(url, {
           method: 'POST', headers: h, body: JSON.stringify(body),
@@ -3286,7 +3404,7 @@ textarea{
         }).then(function (buf) {
           if (!buf || !buf.byteLength) { vlog('拿到空音频', 'err'); throw new Error('拿到空音频'); }
           var blob = new Blob([buf], { type: guessMime(S.ttsFormat) });
-          return store(k, blob, { text: text, model: S.ttsModel, voice: vv }).then(function () {
+          return store(k, blob, { text: text, model: S.ttsModel, voice: vv, format: S.ttsFormat }).then(function () {
             return { cached: false, id: k, blob: blob };
           });
         }, function (e) {
@@ -3457,7 +3575,7 @@ textarea{
   /* 面板里的运行日志挂一份到 window：手机上没有控制台，排语音问题时
      在酒馆的控制台里敲 __TOYLINK__.logText() 就能把现场整份捞出来。 */
   try {
-    WIN.__toylink_log = {
+    hostWin().__toylink_log = {
       logText: function () { return VOC.logText(); },
       logCount: function () { return VOC.logCount(); }
     };
@@ -3574,14 +3692,20 @@ textarea{
     S.aro = clamp(S.aro + d, 0, 100);
   }
 
-  /* 冲刺完成：阶段值从头来，并且这一次更慢 */
+  /* 冲刺完成：计入临界次数，切回冲刺前的常规模式（避免继续留在 gain=30 的冲刺档无限循环），阶段值重来并放慢 */
   function applyDashSlow() {
+    S.peak++;
+    HAP.burst();
+    var back = (S.prevMode && S.prevMode !== 'rush' && modeExists(S.prevMode)) ? S.prevMode : 'wave';
+    S.mode = back;
+    var nodes = $('#modes') ? $('#modes').children : [];
+    for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('on', nodes[i].dataset.id === S.mode);
     S.aro = 0;
     S.stage = 1;
     S.hi = false;
     S.slow = S.dashRate;
-    S.lastEvent = '冲刺完成，' + wearerName() + '被放回到适应的起点，再来一次要慢得多';
-    toast('冲刺完成：阶段值归零，之后累积放慢到 ' + Math.round(S.dashRate * 100) + '%', 3600);
+    S.lastEvent = '冲刺完成，' + wearerName() + '被一路推到顶点，之后切回「' + modeById(back).name + '」且累积放慢';
+    toast('冲刺完成：已切回「' + modeById(back).name + '」，阶段值归零且累积放慢至 ' + Math.round(S.dashRate * 100) + '%', 3600);
     react('peak');
     render();
     syncVars(true);
@@ -4160,7 +4284,12 @@ textarea{
      按句号/问号/感叹号切句，每句截到 32 字，最多 6 句、总长 150 字。
      正文没有对白时返回 '' —— 上层不会兜底，这一轮就不出声。 */
   function extractSpeech(body, kind, stage) {
-    var src = String(body || '');
+    // 先在副本里剔除思考过程、弹幕注释、折叠块与 HTML 标签，避免误念属性引号或元数据（不改动聊天正文）
+    var src = String(body || '')
+      .replace(/<TOY>[\s\S]*?<\/TOY>/gi, '')
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(think|thinking|reasoning|analysis|scratchpad|chain_of_thought|details|danmu|ts)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+      .replace(/<[^>]+>/g, '');
     if (!src) return '';
     var out = [], re = /[「『“"]([^」』”"]{1,100})[」』”"]/g, m;
     var budget = BODY_SPEECH_BUDGET;
@@ -4235,6 +4364,7 @@ textarea{
   var HIST_MAX = 180;
   var ringPulse = 0;
   var lastStatePaint = 0;
+  var LAST_RENDER_BIG = '', LAST_RENDER_FV = '', LAST_RENDER_PV = '', LAST_RENDER_DV = '';
 
   function pulseRing() { ringPulse = 1; }
 
@@ -4292,7 +4422,8 @@ textarea{
     ringEl.classList.toggle('off', !S.on);
 
     var shown = S.on ? Math.round(S.env * 100) : 0;
-    big.innerHTML = shown + '<small>%</small>';
+    var bigHtml = shown + '<small>%</small>';
+    if (bigHtml !== LAST_RENDER_BIG) { LAST_RENDER_BIG = bigHtml; big.innerHTML = bigHtml; }
     sub.textContent = f.toFixed(1) + ' Hz';
     mtag.textContent = S.on ? modeById(S.mode).name : '待机';
 
@@ -4319,15 +4450,18 @@ textarea{
       ringPulse = Math.max(0, ringPulse - 0.08);
       ringEl.style.transform = 'scale(' + (1 + ringPulse * 0.014) + ')';
     }
-    $('#fv').innerHTML = f.toFixed(1) + '<em>Hz</em>';
-    $('#pv').innerHTML = S.pow + '<em>%</em>';
-    $('#dv').innerHTML = (S.limit === 0 ? '∞' : S.limit) + '<em>' + (S.limit === 0 ? '' : '分') + '</em>';
+    var fvHtml = f.toFixed(1) + '<em>Hz</em>';
+    if (fvHtml !== LAST_RENDER_FV) { LAST_RENDER_FV = fvHtml; $('#fv').innerHTML = fvHtml; }
+    var pvHtml = S.pow + '<em>%</em>';
+    if (pvHtml !== LAST_RENDER_PV) { LAST_RENDER_PV = pvHtml; $('#pv').innerHTML = pvHtml; }
+    var dvHtml = (S.limit === 0 ? '∞' : S.limit) + '<em>' + (S.limit === 0 ? '' : '分') + '</em>';
+    if (dvHtml !== LAST_RENDER_DV) { LAST_RENDER_DV = dvHtml; $('#dv').innerHTML = dvHtml; }
     var ps = $('#param-state');
     if (ps) ps.textContent = S.on ? '' : '未启动 · 调整只是预置';
     var nowMs = Date.now();
     if (nowMs - lastStatePaint > 800 && !$('#v-config').hidden) {
       lastStatePaint = nowMs;
-      $('#state-box').value = stateText();
+      $('#state-box').value = stateText(true);
     }
     // 遥控器在 TA 手里时，这个键不是"开关"，只是"催 TA 一次"
     var userT = (S.target === 'user');
@@ -4474,142 +4608,125 @@ textarea{
     var hn = holderName();    // 遥控器在谁手里：user 档是 cn，另两档是玩家
     var dv = devOf();
     var suck = (S.dev === 'suck');
-    L.push('【TOY·LINK 装置 · 实时状态】');
-    // 归属必须写死、而且要点名：光靠世界书那一条很容易被角色卡自己的设定盖过去，
-    // 用"角色""对方"这类词也容易被多 NPC 的卡指错人。
-    if (S.target === 'user') {
-      L.push('归属：装置戴在【玩家自己】身上，遥控器在【' + cn + '】手里。被震动的是玩家，不是 ' + cn + '。');
-    } else if (selfT) {
-      // 自己玩：世界卡 / 沙盒卡上 cn 可能是「系统」「旁白」，AI 会顺手安排它来拿遥控器 —— 这里必须堵死
-      L.push('归属：装置戴在【玩家自己】身上，遥控器也在【玩家自己】手里。没有人在操控、没有人知道。'
-        + '不要安排 ' + cn + ' 或任何人来拿遥控器。');
-      L.push('▲ 档位全由玩家自己按。不要凭空安排人物登场；场景里如果有别人，他们不知道装置的存在，'
-        + '只能注意到玩家外在的异样。' + cn + ' 是旁白、世界、系统这类身份时，用旁白视角写。');
-    } else {
-      L.push('归属：装置戴在【' + cn + '】身上。【玩家】身上没有装置，玩家手里只有遥控器。');
-      L.push('▲ 被震动、被刺激、出现身体反应的是 ' + cn + '，不是玩家。'
-        + '不要写玩家的下腹、大腿、腰或皮肤下面有任何东西在动。');
-      L.push('▲ 如果前面的楼层里出现过"贴着你""你的大腿发软"这类描写，那是写错了：'
-        + '从这条回复开始一律改成写 ' + cn + ' 的身体，直接改过来，不要解释这件事。');
-    }
-    // 描述句里占位符两侧的空格是给 {{char}} 宏留的，换成中文名字时一并吃掉
-    L.push('装置形态：' + dv.name + '（' + dv.desc.replace(/ ?__WEARER__ ?/g, wn) + '）');
-    L.push('运行状态：' + (S.on ? '运行中（装置此刻正在工作）' : '已停止（' + (S.stopReason || '已关闭') + '）'));
-    L.push('模式：' + m.name + '｜频率：' + hz().toFixed(1) + ' Hz｜强度：' + S.pow + '%');
-    L.push('已持续：' + fmtTime(S.t) + (S.limit > 0 ? '｜本次限时：' + S.limit + ' 分钟' : ''));
-    L.push('阶段：第 ' + S.stage + ' 阶段·' + sn + '（累积 ' + Math.round(S.aro) + '/100，累计临界 ' + S.peak + ' 次）');
-    // 满值与"装置还在不在身上"必须明说，否则 AI 会一直写"还在往上爬"，跟面板对不上
-    if (S.hi) {
-      L.push('▲ 累积已经满格：' + wn + ' 顶到头了，不会自己再涨。'
-        + '要往下走只有两条路，都是玩家亲手按的 —— 「临界」（放回临界区间或从头开始）或「冲刺」（直冲顶点，之后归零并放慢）。'
-        + '这一轮不要写"数值继续攀升"，改写"停在顶点上被反复摩擦、等着那一下"。');
-    } else if (!S.hold) {
-      L.push('▲ 装置已经被拿起来、离开了身体，刺激停下：累积值冻结在当前这一档，不会继续增加。'
-        + '可以写余韵、喘息、缓过来，或者反过来写"忽然空下来"的难耐，但不要写数值还在涨，'
-        + '也不要写装置还在身上震。');
-    }
-    L.push('最近变化：' + S.lastEvent);
-    if (S.lastActionNote) {
-      L.push(cn + ' 自己定下的意图：' + S.lastActionNote + '（接着往下写时保持这个方向）');
-    }
-    L.push('');
-    if (S.actions.length) {
-      L.push(hn + '刚刚在遥控器上的操作：');   // user 档动作是 TA 按的（act 的 asNpc 那半），主语不能写成玩家
-      for (var k = 0; k < S.actions.length; k++) L.push('　' + (k + 1) + '. ' + S.actions[k]);
-      L.push('');
-    }
-    L.push('写作要求（优先级最高）：');
-    if (!S.explicit) {
-      // 忍耐 · 假装镇定：不写体内，全部落到外部可观察的表现上。
-      // 这三条与「世界书 ④⑧⑪ 的忍耐版」同款，两边都写是有意的 ——
-      // 用的是角色卡自带世界书时，世界书那半改不到，注入这半才是兜底。
-      L.push('· 描写尺度是【忍耐 · 假装镇定】：不写体内感觉、不写生理机制、不写液体，'
-        + '也不写"高潮""受不了了"这类结论句。全部落在外面：呼吸、姿态、手在抓什么、话说到第几个字、'
-        + '声音从哪里漏出来，以及对周围事物的失手。');
-      L.push('· 全篇的主体是"在忍"：嘴硬、转移话题、硬撑着做原来的事；破绽落在动作和语言上 —— '
-        + '手比嘴诚实，声音比表情诚实。');
-      L.push('· 顶点只写"装不住了"的那一下（话断在半句、身体从支撑物上滑下去、几秒里发不出声音），'
-        + '以及之后怎么把场面收拾回来。');
-    } else {
-      // 身体版本要显式告诉模型，免得它在男女的反应机制上串线
-      L.push(S.body === 'male'
-        ? '· 被作用者的身体是【男性】：顶点是一次性的释放，到达后有不应期，那段时间里继续刺激只会变成酸胀难受，'
-          + '不要再写连续高潮。回落之后写恢复期的疲惫与敏感过头，不要立刻爬第二波。'
-        : '· 被作用者的身体是【女性】：没有明确的不应期，一波刚落下一波就能接上，累积回落之后反而更敏感，'
-          + '所以顶点不是"结束"，而是下一轮更容易被推上去的起点。');
-    }
-    L.push('· 装置形态是【' + dv.name + '】：' + dv.tip);
-    // 冲刺到顶是个特殊时刻：装置已经停了，但正文要写的是"她刚到顶点"这件事
-    if (S.stopReason && S.stopReason.indexOf('冲刺') === 0) {
-      L.push(S.explicit
-        ? '▲ ' + wn + ' 刚被冲刺模式一路推到顶点。这一轮正文就写这次高潮本身：到达的那一刻、脱力的痉挛、'
-          + '止不住的眼泪与随后的余韵。不要写慢慢积累的过程，也不要把重点放在"装置停了"上。'
-        : '▲ ' + wn + ' 刚被冲刺模式一路推到顶点。这一轮不写体内的过程，只写"装不住了"的那一下：'
-          + '话断在半句、身体从支撑物上滑下去、几秒里发不出声音；随后是脱力、发愣、手抖，以及收拾自己。'
-          + '不要写慢慢积累的过程，也不要把重点放在"装置停了"上。');
-    }
-    // 三档互斥：谁被作用、谁拿遥控器、正文该写谁
-    if (S.target === 'user') {
-      L.push('· 被作用的是玩家，不是你。写 ' + cn + ' 的掌控动作、表情变化和说的话；玩家身体上的外在反应可以写，但不要替玩家写内心想法和台词。');
-    } else if (selfT) {
-      L.push('· 装置和遥控器都在玩家自己身上，没有人在操控。不要安排 ' + cn + ' 或任何人登场来拿遥控器、调档位、发现装置；'
-        + '场景里如果有别人，他们只能注意到玩家外在的异样，不知道原因。');
-    } else {
-      L.push('· 装置戴在 ' + cn + ' 身上，玩家身上没有装置，玩家手里只有遥控器。不要写成玩家自己在被震动，也不要把遥控器写到 ' + cn + ' 手里。');
-    }
-    if (S.actions.length) {
-      if (S.target === 'user') {
-        L.push('· 回复的开头先用一两句话写 ' + cn + ' 刚才这些操作（按了什么键、拨到哪一档），再接着写玩家身体上的反应。动作描写要简短。');
-      } else if (selfT) {
-        L.push('· 回复的开头先用一两句话写玩家刚才自己按下的这些操作（按了什么键、拨到哪一档），再接着写玩家自己的身体反应。动作描写要简短，不要替玩家说台词。');
-      } else {
-        L.push('· 回复的开头先用一两句话，从玩家的视角描写玩家刚才这些操作（按了什么键、拨到哪一档），再接着写 ' + cn + ' 的身体反应。动作描写要简短，不要展开成玩家的心理活动，也不要替玩家说台词。');
+    var rushJust = (S.stopReason && S.stopReason.indexOf('冲刺') === 0)
+      || (S.lastEvent && S.lastEvent.indexOf('冲刺完成') === 0);
+
+    // 1) 写入 toy_state 且装置停机待机时，输出超精简版本（~110-210 字），
+    //    既避免给模型塞上千字无效规则，也大幅降低第三方快照插件的变量体积。
+    if (forVar && !S.on) {
+      L.push('【TOY·LINK 装置 · 实时状态】');
+      if (S.target === 'user') L.push('归属：装置戴在【玩家】身上，遥控器在【' + cn + '】手里。');
+      else if (selfT) L.push('归属：装置与遥控器都在【玩家】自己手里，无人操控。');
+      else L.push('归属：装置戴在【' + cn + '】身上，遥控器在【玩家】手里。');
+      if (!S.stopReason) {
+        L.push('运行状态：已停止（待机，未运行）');
+        L.push('要求：装置此刻未运行，已解除实时场景锁定，完全按角色卡原节奏自由推进与跨时段跳跃，不要无中生有写正在震动。');
+        return L.join('\n');
       }
+      L.push('运行状态：已停止（' + S.stopReason + '）｜最后阶段：第 ' + S.stage + ' 阶段·' + sn
+        + '（累积 ' + Math.round(S.aro) + '/100，累计临界 ' + S.peak + ' 次）');
+      if (S.actions.length) {
+        L.push(hn + '刚刚的操作：' + S.actions.join('；'));
+      }
+      if (rushJust) {
+        L.push(S.explicit
+          ? '▲ ' + wn + ' 刚被冲刺推到顶点，本轮写到达瞬间、脱力与余韵，随后自然衔接剧情。'
+          : '▲ 忍耐档：' + wn + ' 刚被冲刺逼到装不住的那一下，写失神、脱力与狼狈收拾，不写体内过程。');
+      } else {
+        L.push('要求：装置此刻已停机，已解除实时场景锁定，若刚停下可留一笔余韵与缓神，随后按原节奏自由推进与跨时段，不要再写新的震动。');
+      }
+      return L.join('\n');
+    }
+
+    // 2) 运行中（或无世界书时的完整注入）：紧凑高频信息 + 当前模式手感 + 持续贯穿锚点
+    L.push('【TOY·LINK 装置 · 实时状态】');
+    if (S.target === 'user') {
+      L.push('归属：装置戴在【玩家】身上，遥控器在【' + cn + '】手里。被刺激的是玩家而非 ' + cn + '；写 ' + cn + ' 的操控、神情台词与玩家外在反应，不替玩家写内心和台词。');
+    } else if (selfT) {
+      L.push('归属：装置与遥控器都在【玩家】自己手里，无人操控、无人知晓。不要安排 ' + cn + ' 或旁人拿遥控器或发现装置；' + cn + ' 若为旁白/世界/系统则用旁白视角写。');
+    } else {
+      L.push('归属：装置戴在【' + cn + '】身上，【玩家】身上没有装置、只握着遥控器。被刺激并出现身体反应的是 ' + cn + ' 而非玩家；若前文曾写反直接改回，无需解释。');
+    }
+    L.push('装置形态：' + dv.name + '（' + dv.desc.replace(/ ?__WEARER__ ?/g, wn) + '）｜要点：' + dv.tip);
+    L.push('运行状态：' + (S.on ? '运行中（装置此刻持续贴身工作）' : '已停止（' + (S.stopReason || '已关闭') + '）'));
+    L.push('当前模式：' + m.name + '（' + (MODE_FEEL[S.mode] || m.desc) + '）｜频率：' + hz().toFixed(1) + ' Hz｜强度：' + S.pow + '%');
+    L.push('已持续：' + fmtTime(S.t) + (S.limit > 0 ? '｜限时：' + S.limit + ' 分钟' : '')
+      + '｜阶段：第 ' + S.stage + ' 阶段·' + sn + '（累积 ' + Math.round(S.aro) + '/100，累计临界 ' + S.peak + ' 次）');
+    if (S.hi) {
+      L.push('▲ 累积已满格：' + wn + ' 停在顶点边缘被反复磨着，不要写“数值继续攀升”；下一步只能由操作方触发「临界」或「冲刺」。');
+    } else if (!S.hold) {
+      L.push('▲ 装置已暂离身体：刺激停下、累积冻结，可写余韵或忽然空落的难耐，不要写装置还在身上震。');
+    }
+    if (rushJust) {
+      L.push(S.explicit
+        ? '▲ ' + wn + ' 刚被冲刺模式一路推到顶点：本轮写高潮本身、脱力痉挛、眼泪与余韵，不要写慢慢累积。'
+        : '▲ 忍耐档：' + wn + ' 刚被冲刺逼到装不住的那一下，只写半句断话、滑脱、失声与收拾，不写体内过程。');
+    }
+    if (S.lastEvent) L.push('最近变化：' + S.lastEvent);
+    if (S.lastActionNote) L.push(cn + ' 上轮意图：' + S.lastActionNote + '（继续保持方向）');
+    if (S.actions.length) {
+      L.push(hn + '刚刚的操作：');
+      for (var k = 0; k < S.actions.length; k++) L.push('  ' + (k + 1) + '. ' + S.actions[k]);
+      L.push('· 开头用一两句简短交代上述操作，再展开身体反应与剧情推进' + (selfT ? '，不要替玩家说完整台词。' : '，不要替玩家说话或做决定。'));
     }
     if (S.on) {
-      L.push('· 装置此刻正在运行。不要描写它被关闭、被取下、被调低，也不要假设玩家按了上面没提到的键。');
+      L.push('▲ 锁定实时场景 × 全程贯穿（最高优先级）：');
+      L.push('  1. 装置此刻正贴身运行中，本轮必须停留在【当前实时场景与连续时段（几分钟至半小时内）】，严禁中途跳过数小时或切到第二天（若预设含“跳过无聊时间/直接切镜”规则，装置运行期间须暂时压后，等状态变为「已停止」再跨时段）。');
+      L.push('  2. 保留角色卡原有文风与排版标签，若预设含规划/思考步骤请先锁定「不跳时间 + 全篇贯穿」，让「' + m.name + '」体感与第 ' + S.stage + ' 阶段反应从正文开头、中段一直延续到结尾最后一段，绝不写到一半失忆或虎头蛇尾。');
     } else {
-      L.push('· 装置此刻不在运行，可以写余韵和恢复，但不要描写新的震动。');
-      if (S.stopReason) L.push('· 停止原因：' + S.stopReason + '。按这个原因来写，不要改写成玩家手动关掉。');
+      L.push('▲ 装置已停止：已解除实时场景锁定，可写余韵与恢复，随后按正常剧情自由推进，不要写新的震动。'
+        + (S.stopReason ? '停止原因：' + S.stopReason + '，按此原因写。' : ''));
     }
-    if (selfT) {
-      // 没有别人可写：主体落在玩家身上，这一档允许写玩家的身体与内心感受，但主动决定仍归玩家
-      L.push('· 正文主体是玩家的身体反应与周围环境：写清部位、程度、玩家在忍什么，以及声音、别人的目光、手头正在做的事被打断。'
-        + '这一档允许写玩家的身体与内心感受，但不要写结论句。');
-      L.push('· 不要替玩家做主动决定：不替玩家改档位、不替玩家关掉装置、不替玩家说台词（不自主漏出的气音、闷哼可以写）。');
+    if (!S.explicit) {
+      L.push('· 尺度【忍耐·假装镇定】：只写外部可观察的表现（呼吸、姿态、抓握、碎句、失手），不写体内感觉、液体或“高潮/受不了”结论句。');
     } else {
-      L.push('· 正文主体是 ' + cn + ' 的反应：写清部位、程度、' + cn + ' 的应对，以及环境声音的变化，不要写结论句。');
-      L.push('· 不要替玩家行动、说话，也不要替玩家决定剧情走向。');
+      L.push('· 身体【' + (S.body === 'male'
+        ? '男性：顶点是一次性释放、有不应期，不要写连续高潮'
+        : '女性：无不应期，回落后更敏感可接续下一波') + '】；禁出戏词与复述数字。');
     }
-    L.push('');
-    // 面板上只显示这一句，正文在聊天记录里已经有了，面板再放一遍就是重复
+    L.push(suck
+      ? '· 它是吸不是震也不是敲：写抽吸/拉扯/含住又松开，禁写震/嗡/麻及砰咚啪砸捶，几乎无声。'
+      : '· 它是震不是敲：写麻/酥/酸/发胀，禁写砰咚啪等撞击声与砸捶碾等动作，几乎无声。');
     if (!forVar) {
-      L.push('【正文之后另起一行，附一句心声】');
-      L.push('格式必须完全照下面这样，单独一行：');
-      if (selfT) {
-        L.push('<TOY>心声=玩家此刻心里真正压不住的念头</TOY>');
-        L.push('· 写玩家此刻心里真正压不住的念头，不是嘴上说的 —— 越是装没事，这里越要写实话。');
-      } else {
-        L.push('<TOY>心声=' + cn + '此刻心里真正的想法</TOY>');
-        L.push('· 写 ' + cn + ' 心里想的，不是嘴上说的 —— 口是心非的时候，这里要写实话。');
+      L.push('');
+      L.push('【文末另起一行附一句心声（正文严禁提及或解释）】');
+      L.push(selfT
+        ? '<TOY>心声=玩家此刻心里真正压不住的念头</TOY>（25字以内，无引号无句号）'
+        : '<TOY>心声=' + cn + '此刻心里真正的想法</TOY>（25字以内，口是心非时写实话，无引号无句号）');
     }
-    L.push('· 一句话，25 字以内，不要引号，不要句号结尾。');
-    L.push('· 这一行是给面板读的，正文里绝对不要提到它，也不要解释这是什么。');
+    return L.join('\n');
+  }
+
+  /* 判断当前角色卡是否已装配脚本管理的装置世界书（若已装配，世界书 ② 已读取 toy_state，
+     面板触发的临时注入无需重复倾倒整份完整状态，改发轻量增量提示以省 token 并防双重冲突）。 */
+  function isWbBoundNow() {
+    var st = inspectMountStatus();
+    return !st.demo && st.bound && st.inLib;
+  }
+
+  function deltaStatePrompt() {
+    var m = modeById(S.mode);
+    var sn = STAGES[S.stage - 1].name;
+    var cn = charName();
+    var hn = holderName();
+    var selfT = (S.target === 'self');
+    var L = [];
+    L.push('【TOY·LINK 本轮指令（完整状态见上方装置实时状态）】');
+    L.push('当前：' + (S.on
+      ? '运行中 · ' + m.name + ' · ' + hz().toFixed(1) + ' Hz · 强度 ' + S.pow + '% · 第 ' + S.stage + ' 阶段(' + sn + ')'
+      : '已停止（' + (S.stopReason || '待机') + '）'));
+    if (S.actions.length) {
+      L.push(hn + '刚刚的操作：');
+      for (var k = 0; k < S.actions.length; k++) L.push('  ' + (k + 1) + '. ' + S.actions[k]);
+      L.push('· 回复开头用一两句简短交代上述操作，再自然衔接到反应与剧情。');
     }
-    L.push('· 不要出现"装置状态""系统""面板""数据"这类词，也不要复述上面的数字，用身体去表现它们。');
-    // 模式名里如果出现"重击"这类打击乐比喻，模型会顺着写成"砰、砰"的敲击声。
-    // 它贴在皮肤上高频震颤，不是被敲打，所以这一条必须写死。
-    if (suck) {
-      // 吸吮式不是震：照搬下面那两条会把它写成「嗡嗡发麻」
-      L.push('· 它是**吸**，不是震，也不是敲：感受是被抽吸、被拉扯、含住又松开，不要写"震""嗡""麻"，'
-        + '也不要写"砰""咚""啪"这类撞击声和"砸""捶""碾""撞开"这类动作。');
-      L.push('· 它几乎无声 —— 大多数情况下不用写声音；要写就写极轻的、贴身的抽吸声，不要写有节拍的闷响。');
-    } else {
-      L.push('· 它是**震**，不是敲：感受是麻、酥、酸、发胀，不要写"砰""咚""啪"这类撞击声，'
-        + '也不要写"砸""捶""碾""撞开"这类动作。');
-      L.push('· 它只有极轻的嗡鸣，贴身几乎听不出来 —— 大多数情况下不用写声音；'
-        + '要写就写持续的低频"嗡"，不要写有节拍的闷响。');
+    if (S.on) {
+      L.push('· 提醒：装置正持续运行，本轮请锁定当前实时场景（严禁中途跳到几小时后或第二天），把「' + m.name + '」第 ' + S.stage + ' 阶段体感从开头一直贯穿到正文结尾最后一段，不要写到一半失忆。');
     }
+    L.push('【文末另起一行附一句心声（正文严禁提及或解释）】');
+    L.push(selfT
+      ? '<TOY>心声=玩家此刻心里真正压不住的念头</TOY>（25字以内，无引号无句号）'
+      : '<TOY>心声=' + cn + '此刻心里真正的想法</TOY>（25字以内，口是心非时写实话，无引号无句号）');
     return L.join('\n');
   }
 
@@ -4621,6 +4738,8 @@ textarea{
   var LAST_VARS_SIG = '';
   function syncVars(reactive) {
     if (!BRIDGE.ready) return false;
+    // 当前卡已手动拔出清理时，后台自动同步静默跳过，避免再次污染聊天变量；手动点「立即同步」不受限
+    if (reactive && isCardOptOut()) return false;
     var m = modeById(S.mode);
     var payload = {
       toy_on: S.on ? 'on' : 'off',
@@ -4658,7 +4777,7 @@ textarea{
       position: 'in_chat',
       depth: 0,
       role: 'system',
-      content: stateText(),
+      content: isWbBoundNow() ? deltaStatePrompt() : stateText(false),
       should_scan: true
     }], { once: true });
   }
@@ -4727,10 +4846,14 @@ textarea{
     var useSelf = (S.target === 'self');
     var useMale = (S.body === 'male');
     var usePlain = !S.explicit;   // 忍耐 · 假装镇定：只写外部可观察的表现
+    var wearerMacro = (S.target === 'char') ? '{{char}}' : '{{user}}';
+    var holderMacro = useUser ? '{{char}}' : '{{user}}';
+    var vSrc = (S.voiceSrc === 'ai' || S.voiceSrc === 'lib') ? S.voiceSrc : 'body';
+    var needBodyVoice = (S.voice === 'tts' || S.voice === 'both') && vSrc === 'body';
     var altMap = useUser ? WB_ENTRIES_ALT : (useSelf ? WB_ENTRIES_ALT_SELF : null);
     // 装置形态：描述句里的主语按作用对象换（char 档戴在 {{char}} 身上，另两档戴在 {{user}} 身上）
     var dev = devOf();
-    var devDesc = dev.desc.split('__WEARER__').join(S.target === 'char' ? '{{char}}' : '{{user}}');
+    var devDesc = dev.desc.split('__WEARER__').join(wearerMacro);
     var vibeNote = (S.dev === 'suck') ? WB_SUCK_NOTE : WB_VIBE_NOTE;
     var devFeel = ['【装置形态 · ' + dev.name + ' 怎么写】']
       .concat(usePlain ? ['（忍耐档：下面只取看得见的部分——动作、姿态、被打断的地方；体内的感觉照样不写。）'] : [])
@@ -4740,10 +4863,9 @@ textarea{
       var src = alt || e;
       var content = src.content;
       var keys = e.keys || [];
-      // 描写尺度优先于身体版本：忍耐档下男女各有一版外部表现条目
-      // ④ 按被作用者的身体换整条：男女的顶点机制不同，不能共用一套
+      // 描写尺度优先于身体版本：忍耐档下男女各有一版外部表现与临界条目（消除男性不应期矛盾）
       if (usePlain && e.name === '⑧ 临界与停机（关键词触发）') {
-        content = WB_PEAK_PLAIN;
+        content = useMale ? WB_PEAK_PLAIN_M : WB_PEAK_PLAIN;
       } else if (usePlain && e.name === '⑪ 感受链怎么写（常驻）') {
         content = WB_CHAIN_PLAIN;
       } else if (e.name === '④ 强度档位 × 身体反应（常驻）') {
@@ -4752,6 +4874,10 @@ textarea{
           : (useMale ? WB_BODY_MALE : content);
       } else if (usePlain && WB_PLAIN_ADDON[e.name]) {
         content = content + '\n' + WB_PLAIN_ADDON[e.name];
+      }
+      // 仅在开启 TTS 且台词来源为正文对白时，才追加 4-6 句「」对白约定，平时不干预角色卡文风
+      if (needBodyVoice && e.name === '⑤ 正文写什么（常驻）') {
+        content = content + '\n' + WB_VOICE_DIALOGUE_ADDON;
       }
       // 装置形态：①③ 的描述句、⑨ 末尾的「震还是吸」、⑪ 末尾追加一段写法、③ 的触发词
       content = content.split('__DEV__').join(devDesc).split('__VIBE__').join(vibeNote);
@@ -4771,8 +4897,8 @@ textarea{
         position: {
           type: e.position,
           role: e.role || 'system',
-          depth: e.depth || 4,
-          order: e.order || 100
+          depth: (typeof e.depth === 'number') ? e.depth : 4,
+          order: (typeof e.order === 'number') ? e.order : 100
         },
         content: content,
         probability: 100,
@@ -4808,6 +4934,10 @@ textarea{
       effect: { sticky: null, cooldown: null, delay: null },
       extra: { toylink_managed: VERSION }
     });
+    // 统一展开 __WEARER__ / __HOLDER__ 占位符（先于「对方是谁」替换 {{char}}）
+    list.forEach(function (it) {
+      it.content = it.content.split('__WEARER__').join(wearerMacro).split('__HOLDER__').join(holderMacro);
+    });
     // 「对方是谁」：填了名字就把所有 {{char}} 换成它。用 split/join 不用正则，名字里有什么符号都原样保留
     var hold = (typeof S.holder === 'string') ? S.holder.trim() : '';
     if (hold) {
@@ -4816,17 +4946,118 @@ textarea{
     return list;
   }
 
+  /* 清空聊天变量里的全部装置实时状态：拔出清理后确保 {{getvar::toy_state}} 等全为空，不留残骸 */
+  function clearToyStateVars() {
+    LAST_VARS_SIG = '';
+    if (!BRIDGE.ready) return false;
+    return BRIDGE.setVars({
+      toy_on: '',
+      toy_mode: '',
+      toy_mode_name: '',
+      toy_freq: '',
+      toy_hz: '',
+      toy_intensity: '',
+      toy_elapsed: '',
+      toy_elapsed_sec: 0,
+      toy_stage: '',
+      toy_stage_name: '',
+      toy_arousal: 0,
+      toy_peak: 0,
+      toy_limit: 0,
+      toy_full: '',
+      toy_hold: '',
+      toy_slow: 100,
+      toy_last_event: '',
+      toy_state: ''
+    }, 'chat');
+  }
+
+  /* 实时巡检当前角色卡的装配与潜在残留世界书，供设置页顶部总控区展示 */
+  function inspectMountStatus() {
+    var cname = rawCharName();
+    if (!BRIDGE.ready) {
+      return {
+        demo: true, card: cname, bound: false, inLib: false, optOut: isCardOptOut(),
+        extras: [], primaryIsWb: false
+      };
+    }
+    var listFn = th('getWorldbookNames');
+    var charFn = th('getCharWorldbookNames');
+    var names = [];
+    try { names = (listFn && listFn()) || []; } catch (e) { names = []; }
+    var cur = {};
+    try { cur = (charFn && charFn('current')) || {}; } catch (e) { cur = {}; }
+    var add = Array.isArray(cur.additional) ? cur.additional : [];
+    var pri = cur.primary || '';
+    var primaryIsWb = (pri === WB_NAME);
+    var bound = primaryIsWb || add.indexOf(WB_NAME) >= 0;
+    var inLib = names.indexOf(WB_NAME) >= 0;
+    var extras = [];
+    var allBound = (pri ? [pri] : []).concat(add);
+    for (var i = 0; i < allBound.length; i++) {
+      var nm = String(allBound[i] || '');
+      if (nm && nm !== WB_NAME && /TOY[·\-]LINK/i.test(nm) && extras.indexOf(nm) < 0) extras.push(nm);
+    }
+    return {
+      demo: false, card: cname, bound: bound, inLib: inLib, optOut: isCardOptOut(),
+      extras: extras, primaryIsWb: primaryIsWb
+    };
+  }
+
+  function paintMountStatus() {
+    var tag = $('#wb-status-tag');
+    var note = $('#wb-status-note');
+    if (!tag || !note) return;
+    var st = inspectMountStatus();
+    tag.classList.remove('ok', 'off');
+    if (st.demo) {
+      tag.classList.add('off');
+      tag.textContent = '演示模式';
+      note.innerHTML = '当前未连接酒馆（离线预览）。载入酒馆后，这里会实时显示当前角色卡有没有挂世界书，并支持一键彻底清理。';
+      return;
+    }
+    var extraWarn = st.extras.length
+      ? '<br><b style="color:var(--amber)">注意：</b>检测到这张卡自带相关世界书「' + esc4(st.extras.join('」「')) + '」（非脚本管理）。若想彻底停用，还需在酒馆世界书面板里手动关闭它。'
+      : '';
+    var cardNameWarn = (S.target !== 'self' && !String(S.holder || '').trim() && looksLikeSystemCard(st.card))
+      ? '<br><b style="color:var(--amber)">提示：</b>当前卡名「' + esc4(st.card) + '」像剧情/多人/系统卡，建议在下方「对方是谁」填入具体角色名，避免装置把卡名当成佩戴人。'
+      : '';
+    if (st.bound && st.inLib) {
+      tag.classList.add('ok');
+      tag.textContent = '已装配';
+      note.innerHTML = '角色卡 <b>' + esc4(st.card) + '</b>：已挂「' + WB_NAME + '」'
+        + (st.primaryIsWb ? '（主世界书）' : '（附加世界书）')
+        + ' · 实时状态注入' + (S.inject ? '<b>已开</b>' : '已关')
+        + '。不玩时点下方「拔出并彻底清理」即可一键停机、清变量并解绑删除。' + extraWarn + cardNameWarn;
+    } else if (st.bound && !st.inLib) {
+      tag.textContent = '残留绑定';
+      note.innerHTML = '角色卡 <b>' + esc4(st.card) + '</b> 上还留着指向「' + WB_NAME + '」的空绑定（书本身已被删）。点「拔出并彻底清理」可把绑定摘干净，或点「装配到当前卡」重新写回。' + extraWarn + cardNameWarn;
+    } else if (st.optOut) {
+      tag.classList.add('off');
+      tag.textContent = '已拔出清理';
+      note.innerHTML = '角色卡 <b>' + esc4(st.card) + '</b>：未挂世界书，实时注入与自动维护均已关闭，切回旧聊天也不会自动长回来。想重新玩点「装配到当前卡」。' + extraWarn;
+    } else if (st.extras.length) {
+      tag.textContent = '卡自带联动书';
+      note.innerHTML = '角色卡 <b>' + esc4(st.card) + '</b>：脚本世界书未装配，但检测到卡自带联动书。' + extraWarn + cardNameWarn;
+    } else {
+      tag.classList.add('off');
+      tag.textContent = '未装配';
+      note.innerHTML = '角色卡 <b>' + esc4(st.card) + '</b>：目前未挂「' + WB_NAME + '」（未按启动或装配前不会给卡留任何痕迹）。按「启 动」或点「装配到当前卡」后会挂上。' + cardNameWarn;
+    }
+  }
+
   /* 把装置设定写进世界书并挂到当前角色卡。
 
-     mode（可选）决定"没这条件时怎么办"，默认是完整流程：
-       'updateOnly' —— 只在书已存在时更新内容，不新建。启动脚本时用这一档：
-                       打开脚本不等于要用装置，不玩的角色卡上不该凭空多出一本书。
-       'bindOnly'   —— 只在书已存在时确保它挂着，不重写内容。按「启动」时用这一档：
-                       内容没变就别再覆盖一遍，玩家手改过的地方也不该被冲掉。
-
-     真正"新建"的时机只有两个：玩家第一次按「启动」，或者点「重新戴上装置」。 */
-  function syncWorldbook(silent, mode) {
-    if (!S.manageWb || S.wbOpt || !BRIDGE.ready) return;
+     mode 必须显式传入，避免误在未装配的角色卡上悄悄长回世界书：
+       'updateOnly' —— 仅在书已存在**且当前角色卡已经绑定它**时更新内容，绝不新建也不新绑；
+       'ensure'     —— 玩家按「启动」时用：没书就新建并绑；有书但当前卡没绑就补绑（不覆盖手改内容）；
+       'mount'      —— 玩家点「装配到当前卡」或重开维护开关时用：新建/更新脚本管理的书并绑到当前卡。 */
+  function syncWorldbook(silent, mode, onDone) {
+    var doneCb = function (ok) {
+      try { paintMountStatus(); } catch (e) { /* noop */ }
+      if (typeof onDone === 'function') { try { onDone(ok); } catch (e) { /* noop */ } }
+    };
+    if (!S.manageWb || isCardOptOut() || !BRIDGE.ready) { doneCb(false); return; }
     var listFn = th('getWorldbookNames');
     var getFn = th('getWorldbook');
     var putFn = th('createOrReplaceWorldbook');
@@ -4834,70 +5065,92 @@ textarea{
     var bindFn = th('rebindCharWorldbooks');
     if (!listFn || !putFn) {
       console.log('[TOY·LINK] 当前酒馆助手没有世界书接口，跳过自动建库');
+      doneCb(false);
       return;
     }
 
-    var bind = function () {
-      if (!charFn || !bindFn) return;
+    var isBoundNow = function () {
+      if (!charFn) return false;
       try {
-        var cur = charFn('current') || {};
-        var add = cur.additional || [];
-        if (add.indexOf(WB_NAME) >= 0) return;
-        var done = function () { if (!silent) toast('装置设定已挂到当前角色卡'); };
-        var p = bindFn('current', { primary: cur.primary || null, additional: add.concat([WB_NAME]) });
-        if (p && p.then) p.then(done, function () { /* noop */ }); else done();
-      } catch (e) { /* noop */ }
+        var c = charFn('current') || {};
+        var a = Array.isArray(c.additional) ? c.additional : [];
+        return c.primary === WB_NAME || a.indexOf(WB_NAME) >= 0;
+      } catch (e) { return false; }
     };
 
-    var write = function () {
+    var bind = function () {
+      if (!charFn || !bindFn) { doneCb(true); return; }
+      try {
+        var cur = charFn('current') || {};
+        var add = Array.isArray(cur.additional) ? cur.additional : [];
+        if (cur.primary === WB_NAME || add.indexOf(WB_NAME) >= 0) { doneCb(true); return; }
+        var done = function () {
+          if (!silent) toast('装置设定已装配到当前角色卡');
+          doneCb(true);
+        };
+        var p = bindFn('current', { primary: cur.primary || null, additional: add.concat([WB_NAME]) });
+        if (p && p.then) p.then(done, function () { doneCb(false); }); else done();
+      } catch (e) { doneCb(false); }
+    };
+
+    var write = function (doBind) {
+      var afterWrite = doBind ? bind : function () { doneCb(true); };
       try {
         var p = putFn(WB_NAME, wbEntriesForTavern(), { render: 'none' });
-        if (p && p.then) p.then(bind, function () { /* noop */ }); else bind();
-      } catch (e) { bind(); }
+        if (p && p.then) p.then(afterWrite, function () { doneCb(false); }); else afterWrite();
+      } catch (e) { afterWrite(); }
     };
 
     var names = [];
     try { names = listFn() || []; } catch (e) { names = []; }
+    var exists = names.indexOf(WB_NAME) >= 0;
 
-    if (names.indexOf(WB_NAME) < 0) {
-      /* 启动脚本那次只做"更新"不做"新建"：这张卡还没装过，就等玩家真的按下启动再说。
-         不这样的话，翻卡看一眼、试个角色都会在卡上留下一本书。
-         其余模式（按启动 / 点「重新戴上装置」）到这里就是新建 —— 那才是"第一次用上"。 */
-      if (mode === 'updateOnly') { console.log('[TOY·LINK] 这张卡还没装过装置设定，等你第一次按「启动」再装'); return; }
-      write(); return;
+    if (mode === 'updateOnly') {
+      // 关键防复活线：书不在库里、或者当前这张角色卡根本没绑它，绝不动手！
+      if (!exists || !isBoundNow()) {
+        doneCb(false);
+        return;
+      }
+      if (!getFn) { doneCb(false); return; }
+      var checkUpd = function (wb) {
+        var mine = (wb || []).some(function (e) { return e && e.extra && e.extra.toylink_managed; });
+        if (mine) { write(false); return; }
+        console.log('[TOY·LINK] 同名世界书非本脚本管理，跳过自动更新');
+        doneCb(false);
+      };
+      try {
+        var ru = getFn(WB_NAME);
+        if (ru && ru.then) ru.then(checkUpd, function () { doneCb(false); }); else checkUpd(ru);
+      } catch (e) { doneCb(false); }
+      return;
     }
 
-    // 书已经在了。按「启动」时只要保证它挂着就行，别把内容再覆盖一遍
-    if (mode === 'bindOnly') { bind(); return; }
+    if (!exists) {
+      write(true);
+      return;
+    }
 
-    // 已存在：只有带本脚本标记的才更新，避免覆盖用户自己的同名世界书
+    // 书已经在了。按「启动」（ensure）时只要保证它挂到当前卡，不把内容再覆盖一遍
+    if (mode === 'ensure' || mode === 'bindOnly') { bind(); return; }
+
+    // 'mount'：只有带本脚本标记的才更新，避免覆盖用户自己的同名世界书
     if (!getFn) { bind(); return; }
     var check = function (wb) {
       var mine = (wb || []).some(function (e) { return e && e.extra && e.extra.toylink_managed; });
-      if (mine) { write(); return; }
+      if (mine) { write(true); return; }
       console.log('[TOY·LINK] 已有同名世界书但不是本脚本建的，保持原样，只做绑定');
       bind();
     };
     try {
       var r = getFn(WB_NAME);
-      if (r && r.then) r.then(check, function () { /* noop */ }); else check(r);
+      if (r && r.then) r.then(check, function () { doneCb(false); }); else check(r);
     } catch (e) { bind(); }
   }
 
-  /* ---------- 卸载：把脚本留在用户环境里的痕迹收干净 ----------
-     脚本唯一会碰到"用户资产"的地方就是那本世界书：它以**附加世界书**的形式挂在
-     当前角色卡上（绑定记录在酒馆设置的 charLore 里，按头像文件名索引）。
-     删脚本、删聊天、换卡都动不到它，AI 会一直读得到 —— 这就是"插件删了还在写装置"。
-
-     顺序必须是**先解绑、后删书**：反过来的话绑定会指向一本已经不存在的书。
-
-     两条安全线：
-       · 只动脚本自己建的那本（条目上带 toylink_managed 标记）。用户自己有一本
-         同名的，就只解绑、不删，并在结果里如实说明。
-       · 只动 additional，primary 原样传回去 —— 绝不碰角色卡的主世界书。
-
-     不管的部分：脚本自己命名空间里的变量（toy_*）与 localStorage 配置。
-     那些不含装置描述、AI 读不到，删脚本之后就没人读；重装还得靠它恢复设置。 */
+  /* ---------- 卸载：把脚本留在当前卡与库里的痕迹彻底收干净 ----------
+     顺序必须是先解绑（additional + 若 primary 确为脚本管理的同类书也一并解绑）、后删书。
+     安全线：只删带 toylink_managed 标记的世界书；绝不碰用户自建的主世界书；
+     同时检查角色卡是否自带「TOY·LINK 装置联动」等非脚本世界书并明确提醒。 */
   function uninstallClean(done) {
     var listFn = th('getWorldbookNames');
     var getFn = th('getWorldbook');
@@ -4905,53 +5158,86 @@ textarea{
     var charFn = th('getCharWorldbookNames');
     var bindFn = th('rebindCharWorldbooks');
     if (!listFn || !charFn || !bindFn) {
-      done('这个环境没有世界书接口（前端卡或演示模式），没有东西要清');
+      done('已停机并清理本地状态（当前环境无世界书接口）');
       return;
     }
     var steps = [];
-
-    var dropBook = function () {
-      var names = [];
-      try { names = listFn() || []; } catch (e) { names = []; }
-      if (names.indexOf(WB_NAME) < 0) { steps.push('世界书已经不在库里'); return done(steps.join('；')); }
-      if (!getFn || !delFn) {
-        steps.push('这个环境删不了世界书，请到世界书面板里手动删除「' + WB_NAME + '」');
-        return done(steps.join('；'));
+    var finish = function () {
+      var st = inspectMountStatus();
+      if (st.extras.length) {
+        steps.push('提醒：这张卡还自带「' + st.extras.join('」「') + '」，如需彻底停用请到酒馆世界书里手动关掉');
       }
-      var decide = function (wb) {
-        var mine = (wb || []).some(function (e) { return e && e.extra && e.extra.toylink_managed; });
-        if (!mine) {
-          steps.push('库里那本「' + WB_NAME + '」不是脚本建的，保留不动（要删请自己确认后动手）');
-          return done(steps.join('；'));
-        }
-        var after = function (ok) {
-          steps.push(ok ? '已删除世界书「' + WB_NAME + '」' : '删世界书没成功，请到世界书面板里手动删');
-          done(steps.join('；'));
-        };
-        try {
-          var p = delFn(WB_NAME);
-          if (p && p.then) p.then(after, function (e) { steps.push('删世界书失败：' + ((e && e.message) || e)); done(steps.join('；')); });
-          else after(true);
-        } catch (e) { steps.push('删世界书失败：' + ((e && e.message) || e)); done(steps.join('；')); }
-      };
-      try {
-        var r = getFn(WB_NAME);
-        if (r && r.then) r.then(decide, function () { steps.push('读世界书失败，跳过删除'); done(steps.join('；')); });
-        else decide(r);
-      } catch (e) { steps.push('读世界书失败，跳过删除'); done(steps.join('；')); }
+      steps.push('若当前聊天前几楼已有装置剧情，新开一条对话即可彻底无痕');
+      done(steps.join('；'));
     };
 
     var cur = null;
-    try { cur = charFn('current') || {}; } catch (e) { steps.push('读角色卡绑定失败'); return dropBook(); }
-    var add = cur.additional || [];
-    if (add.indexOf(WB_NAME) < 0) { steps.push('角色卡上没有绑定，跳过'); return dropBook(); }
-    var left = add.filter(function (n) { return n !== WB_NAME; });
-    var afterBind = function () { steps.push('已从角色卡上摘掉绑定'); dropBook(); };
+    try { cur = charFn('current') || {}; } catch (e) { cur = {}; steps.push('读角色卡绑定失败'); }
+    var add = Array.isArray(cur.additional) ? cur.additional : [];
+    var pri = cur.primary || null;
+    var hasInAdd = add.indexOf(WB_NAME) >= 0;
+    var hasInPri = (pri === WB_NAME);
+
+    var names = [];
+    try { names = listFn() || []; } catch (e) { names = []; }
+    var inLib = names.indexOf(WB_NAME) >= 0;
+
+    var proceed = function (isMine) {
+      var dropBook = function () {
+        if (!inLib) { steps.push('世界书库中无「' + WB_NAME + '」'); return finish(); }
+        if (!delFn) {
+          steps.push('这个环境删不了世界书，请到世界书面板里手动删除「' + WB_NAME + '」');
+          return finish();
+        }
+        if (!isMine) {
+          steps.push('库里那本「' + WB_NAME + '」不是脚本建的，保留不动');
+          return finish();
+        }
+        var after = function (ok) {
+          steps.push(ok ? '已删除世界书「' + WB_NAME + '」' : '删世界书没成功，请到世界书面板里手动删');
+          finish();
+        };
+        try {
+          var p = delFn(WB_NAME);
+          if (p && p.then) p.then(after, function (e) { steps.push('删世界书失败：' + ((e && e.message) || e)); finish(); });
+          else after(true);
+        } catch (e) { steps.push('删世界书失败：' + ((e && e.message) || e)); finish(); }
+      };
+
+      var needUnbindPri = hasInPri && isMine;
+      if (hasInPri && !isMine) {
+        steps.push('主世界书「' + WB_NAME + '」非脚本建的，未改动');
+      }
+      if (!hasInAdd && !needUnbindPri) {
+        steps.push('角色卡已无脚本绑定');
+        return dropBook();
+      }
+      var left = add.filter(function (n) { return n !== WB_NAME; });
+      var nextPri = needUnbindPri ? null : pri;
+      var afterBind = function () {
+        steps.push(needUnbindPri ? '已摘掉角色卡的主/附加绑定' : '已摘掉角色卡绑定');
+        dropBook();
+      };
+      try {
+        var pb = bindFn('current', { primary: nextPri, additional: left });
+        if (pb && pb.then) pb.then(afterBind, function (e) { steps.push('解绑失败：' + ((e && e.message) || e)); dropBook(); });
+        else afterBind();
+      } catch (e) { steps.push('解绑失败：' + ((e && e.message) || e)); dropBook(); }
+    };
+
+    if (!inLib || !getFn) {
+      proceed(!inLib);   // 库里已不存在时，残余空绑定视为可安全摘除
+      return;
+    }
+    var checkMine = function (wb) {
+      var mine = (wb || []).some(function (e) { return e && e.extra && e.extra.toylink_managed; });
+      proceed(mine);
+    };
     try {
-      var p = bindFn('current', { primary: cur.primary || null, additional: left });
-      if (p && p.then) p.then(afterBind, function (e) { steps.push('解绑失败：' + ((e && e.message) || e)); dropBook(); });
-      else afterBind();
-    } catch (e) { steps.push('解绑失败：' + ((e && e.message) || e)); dropBook(); }
+      var r = getFn(WB_NAME);
+      if (r && r.then) r.then(checkMine, function () { steps.push('读世界书失败，按保守方式仅摘附加绑定'); proceed(false); });
+      else checkMine(r);
+    } catch (e) { steps.push('读世界书失败'); proceed(false); }
   }
 
   // ---- 路线一：写入隐藏楼层 + 触发发言（回复落在酒馆聊天里） ----
@@ -4971,7 +5257,7 @@ textarea{
   function holdOn() {
     HOLD = true;
     clearTimeout(HOLD_GUARD);
-    HOLD_GUARD = setTimeout(function () { HOLD = false; }, 180000);
+    HOLD_GUARD = setTimeout(function () { HOLD = false; }, 300000);
   }
   function holdOff() {
     HOLD = false;
@@ -4981,9 +5267,9 @@ textarea{
   function markBusy() {
     if (!BUSY) BUSY_SINCE = Date.now();
     BUSY = true;
-    // 保险丝一：无论事件有没有丢，180 秒后自动解除，避免永久卡在"生成中"
+    // 保险丝一：无论事件有没有丢，300 秒后自动解除，兼顾长思考模型又不永久卡死
     clearTimeout(BUSY_GUARD);
-    BUSY_GUARD = setTimeout(function () { markIdle(); }, 180000);
+    BUSY_GUARD = setTimeout(function () { markIdle(); }, 300000);
     startWatch();
   }
 
@@ -5010,7 +5296,7 @@ textarea{
     } catch (e) { /* noop */ }
     try {
       // 生成中时酒馆的发送按钮会变成停止图标。用原生查询，不依赖 jQuery 版本差异。
-      var btn = DOC.querySelector('#send_but');
+      var btn = hostDoc().querySelector('#send_but');
       if (btn) return !!btn.querySelector('.fa-stop');
     } catch (e) { /* noop */ }
     return null;
@@ -5044,7 +5330,9 @@ textarea{
       var arr = f(lo + '-' + id, { hide_state: 'hidden' }) || [];
       for (var i = arr.length - 1; i >= 0; i--) {
         var t = arr[i] && arr[i].message;
-        if (typeof t === 'string' && t.indexOf('【装置状态同步】') === 0) return arr[i].message_id;
+        if (typeof t === 'string' && (t.indexOf('【TOY·LINK 装置 · 实时状态】') === 0 || t.indexOf('【装置状态同步】') === 0)) {
+          return arr[i].message_id;
+        }
       }
     } catch (e) { /* noop */ }
     return -1;
@@ -5074,7 +5362,9 @@ textarea{
        而不是把话塞在 system 注入里 —— 注入里的话模型会当成旁白，不会当作你在跟它说话。 */
     if (said) { try { BRIDGE.addMsg({ role: 'user', message: said }); } catch (e) { /* noop */ } }
     var res = BRIDGE.gen({
-      user_input: '（装置控制台同步，接着上一楼继续）',
+      user_input: S.on
+        ? '（装置持续运行中：请紧接上一楼当前实时场景继续写，不要跳时间，让装置反应贯穿本轮始末）'
+        : '（装置控制台同步，接着上一楼继续）',
       should_stream: false,
       should_silence: false,
       injects: innerInjections()
@@ -5087,7 +5377,7 @@ textarea{
       holdOff();
       var d = applyToyDirective(typeof text === 'string' ? text : '');
       markPending(false);   // 面板此刻显示的已经是 TA 刚选定的那一档
-      var body = cleanReply(d.text);
+      var body = stripToyTag(d.text);   // 聊天楼层模式只剥 <TOY>，完整保留角色卡与预设的原生排版标签
       if (!body) { toast('没有拿到回复，检查 API 与预设'); settleBeg(false); return; }
       settleBeg(true);      // 回复到了才算数：TA 答没答应，这里结账
       BRIDGE.addMsg({ role: 'assistant', message: body });
@@ -5124,10 +5414,18 @@ textarea{
        所以走聊天消息而不是塞进 system 注入。 */
     if (said) { try { BRIDGE.addMsg({ role: 'user', message: said }); } catch (e) { /* noop */ } }
 
+    // 明确关掉了实时注入时，直接触发发言，绝不穿透落回隐藏楼层写入状态
+    if (!S.inject) {
+      S.actions.length = 0;
+      scheduleActionExpiry();
+      fire();
+      return;
+    }
+
     // 首选：把状态作为 system 提示注入到最新位置，只对这一次生成有效。
     // 不写进聊天记录，AI 也不会把它当成玩家说的话来接。
     // 注意：动作序列必须在注入之后才清空，否则注入的那一份会是空的。
-    if (S.inject && th('injectPrompts')) {
+    if (th('injectPrompts')) {
       injectOnce();
       S.actions.length = 0;
       fire();
@@ -5156,20 +5454,32 @@ textarea{
   }
 
   // ---- 路线二：界面内自行生成并落库 ----
-  // 预设常会带出容器标签、流程注释、草稿标记，面板里只留正文与对白
-  var CLEAN_FORMAT_PROMPT = [
-    '【输出格式】只输出角色这一轮的动作神态与对白本身。',
-    '不要输出任何标签、注释、分隔线、标题、进度标记、草稿或思考过程；',
-    '诸如 <!-- -->、<content>、<ts>、### 这类东西一律不要出现在输出里。',
-    '不要复述状态数据，也不要写"正文""第一段""草稿"这类结构提示。',
-    /* 台词来源设成「正文对白」时，装置只念引号里的内容 —— 这条约定直接决定它念得到什么。
-       模式名与环境音单独点名，是因为正文里"拨到「暴雨」"是很自然的写法，
-       而它一旦被念出来，玩家听到的就是一句莫名其妙的档位名。 */
-    '角色说出口的话一律用「」包住，一句一行；引号里只放嘴上说的话，'
-      + '不放动作神态、不放模式名（暴雨、脉冲这类）、不放嗡鸣与电流声。',
-    '这一轮正文里角色说出口的话写 4 到 6 句，每句 10-25 字 —— 引号里的每一句都会被念成声音。',
-    '对白里的喘息靠标点和断字表现（"不……不行……"），不要用"她上气不接下气地说"这类形容。'
-  ].join('\n');
+  // 预设常会带出容器标签、流程注释、草稿标记；仅在「界面内显示」（inner）模式才压制它们，
+  // 聊天楼层模式（floor）不注入此段，完整保留角色卡和预设自己的状态栏、弹幕、折叠块。
+  function cleanFormatPrompt() {
+    var L = [
+      '【输出格式】只输出角色这一轮的动作神态与对白本身。',
+      '不要输出任何标签、注释、分隔线、标题、进度标记、草稿或思考过程；',
+      '诸如 <!-- -->、<content>、<ts>、### 这类东西一律不要出现在输出里。',
+      '不要复述状态数据，也不要写"正文""第一段""草稿"这类结构提示。'
+    ];
+    if ((S.voice === 'tts' || S.voice === 'both') && voiceSrcOf() === 'body') {
+      L.push('角色说出口的话一律用「」包住，一句一行；引号里只放嘴上说的话，'
+        + '不放动作神态、不放模式名（暴雨、脉冲这类）、不放嗡鸣与电流声。');
+      L.push('这一轮正文里角色说出口的话写 4 到 6 句，每句 10-25 字 —— 引号里的每一句都会被念成声音。');
+      L.push('对白里的喘息靠标点和断字表现（"不……不行……"），不要用"她上气不接下气地说"这类形容。');
+    }
+    return L.join('\n');
+  }
+
+  /* 聊天楼层模式（floor）专用轻度清洗：只剥离 <TOY> 读数标签，保留卡/预设的原生结构标记 */
+  function stripToyTag(text) {
+    if (!text) return '';
+    return String(text)
+      .replace(/<TOY>[\s\S]*?<\/TOY>/gi, '')
+      .replace(/\n{3,}/g, '\n\n')
+      .trim();
+  }
 
   function cleanReply(text) {
     if (!text) return '';
@@ -5192,10 +5502,10 @@ textarea{
      脚本解析后把面板切到那一档——所以是"读完回复界面才变"，而不是反过来。 */
   function decidePrompt() {
     var cn = charName();
-    /* 「语音」字段只有在「台词来源 = AI 生成」时才被念得出来。
-       正文档下它写了也没人听，所以整段约束不注入 —— 省下的 token
-       够正文多写两句对白，也免得模型把力气花在没人听的地方。 */
-    var needVoice = (voiceSrcOf() === 'ai');
+    var ttsOn = (S.voice === 'tts' || S.voice === 'both');
+    /* 「语音」字段只有在开启 TTS 且「台词来源 = AI 生成」时才被念得出来。
+       其他情况下整段约束不注入 —— 省下的 token 留给正文，也不逼模型写没人听的字段。 */
+    var needVoice = ttsOn && (voiceSrcOf() === 'ai');
     var L = [
       '【这一轮由你决定装置怎么用】',
       '遥控器在 ' + cn + ' 手里。玩家按下的只是一个"开始"的信号，'
@@ -5247,8 +5557,10 @@ textarea{
         '　[chuckling] 好啦，别笑我……我说完这句就不说了，你先去忙你的……'
       ]);
     }
-    L.push('· 正文里说出口的话写 4 到 6 句，每句 10-25 字，用「」包住 —— '
-      + '引号里的每一句都会被念成声音，只给一两句装置就没得念。');
+    if (ttsOn && voiceSrcOf() === 'body') {
+      L.push('· 正文里说出口的话写 4 到 6 句，每句 10-25 字，用「」包住 —— '
+        + '引号里的每一句都会被念成声音，只给一两句装置就没得念。');
+    }
     L.push('· 这一行是给装置读的，正文里绝对不要提到它，也不要解释这是什么。');
 
     // 玩家按了「请求停下」：这一轮的重点从"怎么调"变成"肯不肯放"
@@ -5256,7 +5568,7 @@ textarea{
       var give = S.begDocile || (S.beg >= S.begNeed);
       L.push('');
       L.push('【玩家在求你停下】');
-      L.push('这是第 ' + S.beg + ' 次开口。' + cn + ' 的语气一次比一次软，'
+      L.push('这是第 ' + S.beg + ' 次开口。玩家的语气一次比一次软，'
         + '这一次' + (S.beg === 1 ? '还带着点不好意思' : (S.beg === 2 ? '已经是在服软了' : '几乎是明着认输')) + '。');
       if (give) {
         L.push('这一轮应当答应：让 ' + cn + ' 松口，把装置停下。'
@@ -5356,15 +5668,23 @@ textarea{
   }
 
   function innerInjections() {
+    if (!S.inject) return [];
     var arr = [];
-    if (S.inject) {
-      arr.push({ role: 'system', content: stateText(), position: 'in_chat', depth: 0, should_scan: true });
-    }
+    arr.push({
+      role: 'system',
+      content: isWbBoundNow() ? deltaStatePrompt() : stateText(false),
+      position: 'in_chat',
+      depth: 0,
+      should_scan: true
+    });
     // 遥控器在她手里时，档位由她决定，得额外告诉模型怎么把决定交回来
     if (S.target === 'user') {
       arr.push({ role: 'system', content: decidePrompt(), position: 'in_chat', depth: 0, should_scan: false });
     }
-    arr.push({ role: 'system', content: CLEAN_FORMAT_PROMPT, position: 'in_chat', depth: 1, should_scan: false });
+    // 仅界面内显示模式（inner）压制预设标签；聊天楼层模式（floor）完整尊重角色卡与预设的原生排版
+    if (S.drive === 'inner') {
+      arr.push({ role: 'system', content: cleanFormatPrompt(), position: 'in_chat', depth: 1, should_scan: false });
+    }
     return arr;
   }
 
@@ -5397,11 +5717,15 @@ textarea{
        塞进注入里模型会当成旁白，不会当作你在跟它说话。 */
     if (said) { try { BRIDGE.addMsg({ role: 'user', message: said }); } catch (e) { /* noop */ } }
     var res = BRIDGE.gen({
-      user_input: '（装置控制台同步，接着上一楼继续）',
+      user_input: S.on
+        ? '（装置持续运行中：请紧接上一楼当前实时场景继续写，不要跳时间，让装置反应贯穿本轮始末）'
+        : '（装置控制台同步，接着上一楼继续）',
       should_stream: true,
       should_silence: false,
       injects: innerInjections()
     });
+    S.actions.length = 0;   // 这批动作已经交给 AI 了，不能留到下一轮反复复述
+    scheduleActionExpiry();
     var finish = function (text) {
       offStream();
       markIdle();
@@ -5985,26 +6309,322 @@ textarea{
     return true;
   }
 
-  function start() {
+  var HOLDER_SKIP_CARDS = {};
+  var LAUNCH_MODAL = { forStart: false, needMount: false, needHolder: false };
+
+  /* 判断点击「启 动」前当前角色卡是否尚未装配装置世界书：
+     - 离线演示模式无需装配；
+     - 已挂脚本世界书（且书在库里）或卡片自带 TOY·LINK 联动书（且未手动拔出）视为已就绪；
+     - 其余（全新未装配 / 已拔出清理 / 残留空绑定）启动前都弹窗确认，避免未装配空转或误触偷挂。 */
+  function needsMountBeforeStart() {
+    var st = inspectMountStatus();
+    if (st.demo) return false;
+    if (st.optOut) return true;
+    if (st.bound && st.inLib) return false;
+    if (st.extras.length > 0) return false;
+    return true;
+  }
+
+  function paintWearerPill() {
+    var bar = $('#wearer-bar');
+    var txt = $('#wearer-txt');
+    var btn = $('#btn-wearer');
+    if (!bar || !txt || !btn) return;
+    var raw = rawCharName();
+    var h = String(S.holder || '').trim();
+    var sysCard = looksLikeSystemCard(raw);
+    var needM = needsMountBeforeStart();
+    if (S.target === 'self') {
+      if (!needM) { bar.hidden = true; return; }
+      bar.hidden = false;
+      bar.classList.add('warn');
+      txt.innerHTML = '当前卡 <b>未装配</b>（点启动将确认装配）';
+      btn.textContent = '立即装配';
+      btn.dataset.act = 'mount';
+      btn.classList.toggle('locked', S.on);
+      btn.title = '立即将装置设定装配到当前角色卡';
+      return;
+    }
+    if (!sysCard && !h && !needM) { bar.hidden = true; return; }
+    bar.hidden = false;
+    var roleLbl = (S.target === 'user') ? '操控者' : '佩戴对象';
+    if (!sysCard && !h && needM) {
+      bar.classList.add('warn');
+      txt.innerHTML = '当前卡「' + esc4(raw) + '」<b>未装配</b>';
+      btn.textContent = '立即装配';
+      btn.dataset.act = 'mount';
+      btn.classList.toggle('locked', S.on);
+      btn.title = '立即将装置设定装配到当前角色卡';
+      return;
+    }
+    btn.dataset.act = 'pick';
+    if (h) {
+      bar.classList.toggle('warn', needM);
+      txt.innerHTML = roleLbl + '：<b>' + esc4(h) + '</b>' + (needM ? ' · 未装配' : '');
+      btn.textContent = '换人';
+    } else {
+      bar.classList.add('warn');
+      txt.innerHTML = roleLbl + '：<b>未指定角色' + (needM ? ' · 未装配' : '') + '</b>';
+      btn.textContent = '选人';
+    }
+    btn.classList.toggle('locked', S.on);
+    btn.title = S.on ? '装置运行中，先停止才能换人' : '选择或输入当前具体角色名';
+  }
+
+  function openLaunchModal(opts) {
+    var modal = $('#holder-modal');
+    if (!modal) return;
+    opts = opts || {};
+    var forStart = !!opts.forStart;
+    var needMount = !!opts.needMount;
+    var needHolder = !!opts.needHolder;
+    LAUNCH_MODAL = { forStart: forStart, needMount: needMount, needHolder: needHolder };
+
+    var title = $('#hm-title');
+    var sub = $('#hm-sub');
+    var picker = $('#hm-picker');
+    var chips = $('#hm-chips');
+    var empty = $('#hm-empty');
+    var inp = $('#hm-input');
+    var okBtn = $('#hm-ok');
+    var skipBtn = $('#hm-skip');
+    var localBtn = $('#hm-local');
+    var raw = rawCharName();
+    var st = inspectMountStatus();
+    var displayTarget = String(S.holder || '').trim() || raw;
+
+    if (needMount && needHolder) {
+      if (title) title.textContent = '先选角色，再装配启动';
+      if (sub) {
+        sub.innerHTML = '角色卡 <b>' + esc4(raw) + '</b> 目前' + (st.optOut ? '已拔出清理' : '尚未装配')
+          + '，且像剧情/多人卡；选好具体角色后，点下方按钮一键装配世界书并启动。';
+      }
+      if (okBtn) okBtn.textContent = '装配并启动';
+      if (skipBtn) { skipBtn.hidden = false; skipBtn.textContent = '用卡名装配启动'; }
+      if (localBtn) localBtn.hidden = false;
+    } else if (needMount) {
+      if (title) title.textContent = (st.optOut ? '重新装配到「' : '装配到「') + displayTarget + '」并启动？';
+      if (sub) {
+        sub.innerHTML = st.optOut
+          ? '角色卡 <b>' + esc4(raw) + '</b> 此前已拔出清理。重新装配世界书与实时注入后，AI 才能感知装置运行；也可仅本地试玩（不给卡留任何痕迹）。'
+          : '角色卡 <b>' + esc4(raw) + '</b> 尚未装配「' + WB_NAME + '」。装配后 AI 才会联动响应；不玩时可在设置页一键拔出彻底清理。';
+      }
+      if (okBtn) okBtn.textContent = '装配并启动';
+      if (skipBtn) skipBtn.hidden = true;
+      if (localBtn) localBtn.hidden = false;
+    } else if (forStart) {
+      if (title) title.textContent = (S.target === 'user') ? '遥控器交给谁拿？' : '这台装置戴在谁身上？';
+      if (sub) {
+        sub.innerHTML = '当前卡 <b>' + esc4(raw) + '</b> 像剧情/多人卡；选定或填入具体角色名后，世界书与实时状态会精准绑定到 TA。';
+      }
+      if (okBtn) okBtn.textContent = '确认并启动';
+      if (skipBtn) { skipBtn.hidden = false; skipBtn.textContent = '直接用卡名启动'; }
+      if (localBtn) localBtn.hidden = true;
+    } else {
+      if (title) title.textContent = (S.target === 'user') ? '切换遥控器操控者' : '切换装置佩戴对象';
+      if (sub) {
+        sub.innerHTML = '从下方点选或输入当前卡 <b>' + esc4(raw) + '</b> 中的具体角色名，留空则恢复使用角色卡名。';
+      }
+      if (okBtn) okBtn.textContent = '确认切换';
+      if (skipBtn) skipBtn.hidden = true;
+      if (localBtn) localBtn.hidden = true;
+    }
+
+    if (picker) picker.hidden = !needHolder;
+    if (needHolder) {
+      var cands = guessCharCandidates();
+      if (chips) {
+        chips.innerHTML = '';
+        cands.forEach(function (name) {
+          var b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'hm-chip' + (name === S.holder ? ' on' : '');
+          b.textContent = name;
+          b.dataset.name = name;
+          chips.appendChild(b);
+        });
+      }
+      if (empty) empty.hidden = cands.length > 0;
+      if (inp) {
+        inp.value = String(S.holder || (cands.length === 1 ? cands[0] : '')).trim();
+        if (chips && inp.value) {
+          var cs = chips.children;
+          for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i].dataset.name === inp.value);
+        }
+      }
+    }
+    modal.hidden = false;
+    if (needHolder) {
+      setTimeout(function () { if (inp) { try { inp.focus(); inp.select(); } catch (e) { /* noop */ } } }, 30);
+    } else {
+      setTimeout(function () { if (okBtn) { try { okBtn.focus(); } catch (e) { /* noop */ } } }, 30);
+    }
+  }
+
+  function closeHolderModal() {
+    var modal = $('#holder-modal');
+    if (modal) modal.hidden = true;
+    LAUNCH_MODAL = { forStart: false, needMount: false, needHolder: false };
+  }
+
+  function mountAndStart(holderName, updateHolder) {
+    if (updateHolder) {
+      var v = String(holderName || '').trim().slice(0, 24);
+      S.holder = v;
+      if (v) rememberHolder(v);
+      var sh = $('#s-holder');
+      if (sh) sh.value = v;
+    }
+    setCardOptOut(false);
+    S.manageWb = true;
+    S.inject = true;
+    closeHolderModal();
+    bindSettings();
+    persist();
+    syncWorldbook(true, 'mount', function () {
+      paintMountStatus();
+      paintWearerPill();
+      start(true, false);
+    });
+  }
+
+  function applyHolderChoice(name, alsoStart, needMount) {
+    if (needMount) {
+      mountAndStart(name, true);
+      return;
+    }
+    var v = String(name || '').trim().slice(0, 24);
+    S.holder = v;
+    if (v) rememberHolder(v);
+    var sh = $('#s-holder');
+    if (sh) sh.value = v;
+    closeHolderModal();
+    persist();
+    syncWorldbook(true, 'updateOnly');
+    bindSettings();
+    paintMountStatus();
+    paintWearerPill();
+    syncVars(true);
+    if (!$('#v-config').hidden) { lastStatePaint = Date.now(); $('#state-box').value = stateText(true); }
+    if (alsoStart) {
+      start(true, false);
+    } else {
+      toast(v ? '当前对象已切为 ' + v : '已恢复使用角色卡名', 2400);
+    }
+  }
+
+  onEl('#btn-wearer', 'click', function () {
+    if (this.dataset.act === 'mount') {
+      HAP.tap(18);
+      setCardOptOut(false);
+      S.manageWb = true;
+      S.inject = true;
+      bindSettings();
+      persist();
+      toast('正在装配到当前角色卡…');
+      syncWorldbook(false, 'mount', function () {
+        syncVars(true);
+        bindSettings();
+        paintMountStatus();
+        paintWearerPill();
+      });
+      return;
+    }
+    if (S.on) {
+      HAP.tap([0, 18, 22, 18]);
+      toast('装置运行中，先停止才能换人', 2400);
+      return;
+    }
+    HAP.tap(16);
+    openLaunchModal({ forStart: false, needMount: false, needHolder: true });
+  });
+  onEl('#hm-chips', 'click', function (e) {
+    var b = e.target.closest ? e.target.closest('.hm-chip') : null;
+    if (!b) return;
+    var inp = $('#hm-input');
+    var nm = b.dataset.name || '';
+    HAP.tap(16);
+    // 已选中再点一次直接确认，否则填入输入框并高亮
+    if (b.classList.contains('on') && inp && inp.value.trim() === nm) {
+      applyHolderChoice(nm, LAUNCH_MODAL.forStart, LAUNCH_MODAL.needMount);
+      return;
+    }
+    var cs = $('#hm-chips').children;
+    for (var i = 0; i < cs.length; i++) cs[i].classList.toggle('on', cs[i] === b);
+    if (inp) inp.value = nm;
+  });
+  onEl('#hm-ok', 'click', function () {
+    if (!LAUNCH_MODAL.needHolder) {
+      if (LAUNCH_MODAL.needMount) mountAndStart(null, false);
+      else closeHolderModal();
+      return;
+    }
+    var inp = $('#hm-input');
+    var v = inp ? String(inp.value || '').trim() : '';
+    if (!v && LAUNCH_MODAL.forStart) {
+      toast(LAUNCH_MODAL.needMount ? '请输入角色名，或点下方「用卡名装配启动」' : '请输入角色名，或点下方「直接用卡名启动」', 2400);
+      if (inp) inp.focus();
+      return;
+    }
+    applyHolderChoice(v, LAUNCH_MODAL.forStart, LAUNCH_MODAL.needMount);
+  });
+  onEl('#hm-skip', 'click', function () {
+    HOLDER_SKIP_CARDS[cardKey()] = true;
+    var needM = LAUNCH_MODAL.needMount;
+    closeHolderModal();
+    if (needM) mountAndStart(null, false);
+    else start(true, false);
+  });
+  onEl('#hm-local', 'click', function () {
+    closeHolderModal();
+    start(true, true);
+  });
+  onEl('#hm-cancel', 'click', closeHolderModal);
+  onEl('#holder-modal', 'click', function (e) {
+    if (e.target && e.target.id === 'holder-modal') closeHolderModal();
+  });
+  onEl('#hm-input', 'keydown', function (e) {
+    if (e.key === 'Enter') { e.preventDefault(); var ok = $('#hm-ok'); if (ok) ok.click(); }
+    else if (e.key === 'Escape') { e.preventDefault(); closeHolderModal(); }
+  });
+
+  function start(skipPrecheck, localOnly) {
     if (S.on) return;
+    if (!skipPrecheck) {
+      var needM = needsMountBeforeStart();
+      var needH = (S.target !== 'self' && !String(S.holder || '').trim()
+        && looksLikeSystemCard(rawCharName()) && !HOLDER_SKIP_CARDS[cardKey()]);
+      if (needM || needH) {
+        HAP.tap(18);
+        openLaunchModal({ forStart: true, needMount: needM, needHolder: needH });
+        return;
+      }
+    }
     S.lastEvent = '装置启动，' + modeById(S.mode).name + ' 模式 ' + hz().toFixed(1) + ' Hz';
     pushAction(act(
       '按下遥控器的启动键，装置开始运行：' + modeById(S.mode).name + ' 模式，频率 ' + hz().toFixed(1) + ' Hz，强度 ' + S.pow + '%',
       '把遥控器拿在手里，按下了启动键：' + modeById(S.mode).name + ' 模式，频率 ' + hz().toFixed(1) + ' Hz，强度 ' + S.pow + '%'));
     startSilent();
     HAP.tap([0, 45, 70, 45]);   // 启动：两下，给点仪式感
-    /* 玩家真的按下启动，才算"用上了这台装置"—— 到这里才把装置设定挂到角色卡上。
-       书已经在了就只补绑定，不重写内容：这一下没改任何设定，内容没必要再覆盖一遍。 */
-    syncWorldbook(true, 'bindOnly');
+    if (!localOnly) {
+      syncWorldbook(true, 'ensure', function () { paintMountStatus(); paintWearerPill(); });
+    }
     voiceOnStart();             // 语音已开的话，这里把振动音拉起来、顺手预热音集
     // 每一轮重新掷"这次要为难你几回"，2 或 3
     S.beg = 0;
     S.begNeed = 2 + Math.round(Math.random());
     paintBeg();
     render();
-    toast('装置已启动');
-    if (S.auto) toast('自动反应开着：状态变化会让 AI 新生成回复', 3200);
-    setTimeout(function () { react('start'); }, 260);
+    if (!localOnly) syncVars(true);   // 启动后立刻写入 toy_state，防止关自动反应时 4 秒内发消息仍读到待机态
+    if (localOnly || (BRIDGE.ready && (isCardOptOut() || (!S.manageWb && !S.inject)))) {
+      toast('已仅本地试玩（当前未装配，AI 不会感知装置运行）', 4000);
+    } else if (BRIDGE.ready && S.target !== 'self' && !String(S.holder || '').trim() && looksLikeSystemCard(rawCharName())) {
+      toast('装置已启动 · 当前卡名像剧情/多人卡，可随时点顶部「选人」指定角色', 4600);
+    } else {
+      toast('装置已启动');
+    }
+    if (S.auto && !localOnly) toast('自动反应开着：状态变化会让 AI 新生成回复', 3200);
+    if (!localOnly) setTimeout(function () { react('start'); }, 260);
   }
   function stop(reason, silent) {
     if (!S.on) return;
@@ -6055,6 +6675,7 @@ textarea{
       return;
     }
     if (S.mode === id) return;
+    if (id !== 'rush') S.prevMode = id;
     S.mode = id;
     var m = modeById(id);
     if (S.recFreq) {
@@ -6070,6 +6691,7 @@ textarea{
     var nodes = $('#modes').children;
     for (var i = 0; i < nodes.length; i++) nodes[i].classList.toggle('on', nodes[i].dataset.id === id);
     render();
+    if (S.on) syncVars(true);   // 运行中切模式立刻同步变量，不等 4 秒心跳
     react('mode');
   }
 
@@ -6079,17 +6701,17 @@ textarea{
   var REACT_DEBOUNCE = 0;
   function scheduleReact(kind) {
     clearTimeout(REACT_DEBOUNCE);
-    REACT_DEBOUNCE = setTimeout(function () { react(kind); }, 750);
+    REACT_DEBOUNCE = setTimeout(function () { if (S.on) syncVars(true); react(kind); }, 750);
   }
 
   $('#freq').addEventListener('input', function (e) {
-    var oldHz = hz().toFixed(1);
+    var oldHzNum = hz(), oldHz = oldHzNum.toFixed(1);
     S.freq = +e.target.value;
-    var newHz = hz().toFixed(1);
+    var newHzNum = hz(), newHz = newHzNum.toFixed(1);
     paintSlider(e.target);
     if (Math.abs(S.freq - LAST_FREQ_PUSH) >= 9) {
       LAST_FREQ_PUSH = S.freq;
-      S.lastEvent = '频率' + (newHz >= oldHz ? '提升' : '降低') + '至 ' + newHz + ' Hz';
+      S.lastEvent = '频率' + (newHzNum >= oldHzNum ? '提升' : '降低') + '至 ' + newHz + ' Hz';
       pushAction(act('把频率从 ' + oldHz + ' Hz 拨到 ' + newHz + ' Hz', '把频率拨到 ' + newHz + ' Hz'));
       scheduleReact('freq');
     }
@@ -6193,9 +6815,11 @@ textarea{
     react('beg', true);
   });
 
-  // 冻结提示本身可以点：卡住时手动让它继续
+  // 冻结提示本身可以点：卡住时同时解掉 HOLD 与 BUSY 两条锁
   $('#freeze-tip').addEventListener('click', function () {
+    holdOff();
     markIdle();
+    render();
     toast('已手动继续：剧情时间恢复流动');
   });
 
@@ -6207,7 +6831,7 @@ textarea{
     else toast('未检测到酒馆环境');
   });
   $('#c-copy').addEventListener('click', function () {
-    copyToClipboard(stateText(), '快照已复制');
+    copyToClipboard(stateText(true), '快照已复制');
   });
   /* ---------- 复制文本 ----------
      沙箱 iframe 里写剪贴板经常是"假成功"：execCommand('copy') 失败时只返回 false、
@@ -6216,12 +6840,13 @@ textarea{
      现在逐级尝试并把结果如实返回；全失败时把文本选中亮出来，让人按 Ctrl/Cmd+C 或长按复制。 */
   function revealForManualCopy(t) {
     try {
-      var ta = document.createElement('textarea');
+      var hd = hostDoc();
+      var ta = hd.createElement('textarea');
       ta.value = t; ta.readOnly = true;
-      ta.setAttribute('style', 'position:fixed; left:8px; right:8px; bottom:8px; height:46px; z-index:5;'
+      ta.setAttribute('style', 'position:fixed; left:8px; right:8px; bottom:8px; height:46px; z-index:2147483005;'
         + 'font-size:12px; padding:6px 8px; border:1px solid var(--line); border-radius:8px;'
-        + 'background:rgba(20,8,24,.96); color:var(--ink); box-sizing:border-box;');
-      var host = DOC.body || (WIN.document && WIN.document.body);
+        + 'background:rgba(20,8,24,.96); color:var(--text,#f4ece3); box-sizing:border-box;');
+      var host = hd.body || (hostWin().document && hostWin().document.body);
       if (!host) return false;
       host.appendChild(ta);
       try { ta.scrollIntoView({ block: 'center' }); } catch (e) { /* noop */ }
@@ -6239,13 +6864,14 @@ textarea{
     var legacy = function () {
       var wrote = false;
       try {
-        var ta = document.createElement('textarea');
+        var hd = hostDoc();
+        var ta = hd.createElement('textarea');
         ta.value = t; ta.setAttribute('readonly', '');
         ta.setAttribute('style', 'position:fixed; top:0; left:0; width:1px; height:1px; opacity:0;');
-        (DOC.body || DOC.documentElement).appendChild(ta);
+        (hd.body || hd.documentElement).appendChild(ta);
         ta.focus(); ta.select();
         try { ta.setSelectionRange(0, t.length); } catch (e) { /* noop */ }
-        wrote = !!(DOC.execCommand && DOC.execCommand('copy'));   // ← 关键：以前没查这个返回值
+        wrote = !!(hd.execCommand && hd.execCommand('copy'));   // ← 关键：以前没查这个返回值
         ta.remove();
       } catch (e) { wrote = false; }
       wrote ? ok() : no();
@@ -6484,9 +7110,11 @@ textarea{
      写得很轻，因为它每次启停都会被调到。 */
   function paintTargetLock() {
     var tb = $('#tgtbar');
-    if (!tb) return;
-    tb.classList.toggle('locked', S.on);
-    tb.title = S.on ? '装置运行中，先停止才能换作用对象' : '';
+    if (tb) {
+      tb.classList.toggle('locked', S.on);
+      tb.title = S.on ? '装置运行中，先停止才能换作用对象' : '';
+    }
+    paintWearerPill();
   }
 
   /* 只有这一个入口改 S.target，避免两处状态各说各话 */
@@ -6505,7 +7133,10 @@ textarea{
       : (t === 'self'
         ? '装置改为戴在玩家自己身上，遥控器也在玩家自己手里'
         : '装置改为作用在 ' + charName() + ' 身上，遥控器在玩家手里');
-    syncWorldbook(true);   // 世界书要按新模式整本重写
+    syncWorldbook(true, 'updateOnly');   // 仅在当前卡已装配时按新模式整本重写
+    paintMountStatus();
+    syncVars(true);
+    if (!$('#v-config').hidden) { lastStatePaint = Date.now(); $('#state-box').value = stateText(true); }
     /* 「台词分类」下拉要跟着档位走。
        起因：这个下拉在初始化时设过 voiceKind() 就再没同步过 —— 档位切到「TA 拿着遥控器」
        之后它还停在「呻吟」，于是试听走的是呻吟台词 + 主音色，
@@ -6891,10 +7522,11 @@ textarea{
     try { if (window.open(url, '_blank', 'noopener')) return; } catch (e) { /* 落到下一级 */ }
     /* ② 造一个真实的 <a> 点它：这条路绕开 window.open 的弹窗判定 */
     try {
-      var a = document.createElement('a');
+      var hd = hostDoc();
+      var a = hd.createElement('a');
       a.href = url; a.target = '_blank'; a.rel = 'noopener noreferrer';
       a.style.display = 'none';
-      (WIN.document.body || DOC.body).appendChild(a);
+      (hd.body || document.body).appendChild(a);
       a.click();
       setTimeout(function () { try { a.remove(); } catch (e) { /* noop */ } }, 1200);
       return;
@@ -7160,8 +7792,53 @@ textarea{
           if (!this.value) { S[slotSelKey(n)] = ''; persist(); paintBook(); return; }
           applyBook(n, this.value);
         });
-        /* 「存为新的」：把当前这一格（ID + 模型 + 格式 + 语速）存成一条。
-           以前这件事藏在「保存音色与参数」里，按钮上看不出它会做两件事。 */
+        /* 面板内联命名 / 二次确认删除：彻底摆脱手机 WebView 下 window.prompt / confirm 可能被拦截的问题 */
+        var vbEdit = $('#vb-' + n + '-edit');
+        var vbName = $('#vb-' + n + '-name');
+        var vbDelBtn = $('#vb-' + n + '-del');
+        var vbMode = '';
+        var vbDelTimer = null;
+        function disarmVbDel() {
+          if (vbDelTimer) { clearTimeout(vbDelTimer); vbDelTimer = null; }
+          if (vbDelBtn) { vbDelBtn.classList.remove('armed'); vbDelBtn.textContent = '删除'; }
+        }
+        function closeVbEdit() {
+          vbMode = '';
+          if (vbEdit) vbEdit.hidden = true;
+        }
+        function openVbEdit(mode, initVal, ph) {
+          disarmVbDel();
+          vbMode = mode;
+          if (!vbEdit || !vbName) return;
+          vbName.value = initVal || '';
+          vbName.placeholder = ph || '起个名字（最多 16 字）';
+          vbEdit.hidden = false;
+          setTimeout(function () { try { vbName.focus(); vbName.select(); } catch (e) {} }, 20);
+        }
+        function commitVbEdit() {
+          if (!vbMode || !vbName) return;
+          var name = vbName.value;
+          if (vbMode === 'new') {
+            var r = addBook(name, n);
+            S[slotSelKey(n)] = r.rec.name;
+            closeVbEdit();
+            paintBook();
+            persist();
+            toast(r.over ? '已覆盖「' + r.rec.name + '」' : '已存进音色簿：「' + r.rec.name + '」', 2600);
+            VOC.addLog('音色簿：' + (r.over ? '覆盖' : '新增') + '「' + r.rec.name + '」', 'ok');
+          } else if (vbMode === 'ren') {
+            var cur = S[slotSelKey(n)];
+            if (!cur) { closeVbEdit(); return; }
+            var rr = renameBook(cur, name);
+            if (!rr.ok) { toast('改名失败：' + rr.why, 2800); return; }
+            closeVbEdit();
+            if (rr.same) return;
+            paintBook();
+            paintVoice();      // 音色槽位上的名字也刷新，别让两处对不上
+            persist();
+            toast('已改名为「' + rr.renamed + '」');
+          }
+        }
         onEl('#vb-' + n + '-new', 'click', function () {
           var curId = (n === 2 ? S.ttsVoiceTease : S.ttsVoice);
           if (!curId) { toast('先在上面填一个音色 ID，再存进音色簿', 2800); return; }
@@ -7170,32 +7847,32 @@ textarea{
             var b = S.voiceBook[i];
             if (b.id && b.id === curId && b.model === S.ttsModel) guess = b.name;
           }
-          var name = window.prompt('给它起个名字（重名会覆盖）：', guess);
-          if (name === null) return;
-          var r = addBook(name, n);
-          S[slotSelKey(n)] = r.rec.name;
-          paintBook();
-          persist();
-          toast(r.over ? '已覆盖「' + r.rec.name + '」' : '已存进音色簿：「' + r.rec.name + '」', 2600);
-          VOC.addLog('音色簿：' + (r.over ? '覆盖' : '新增') + '「' + r.rec.name + '」', 'ok');
+          openVbEdit('new', guess, '起个名字（重名会覆盖）');
         });
         onEl('#vb-' + n + '-ren', 'click', function () {
           var cur = S[slotSelKey(n)];
           if (!cur) { toast('先在下拉框里选一个音色'); return; }
-          var name = window.prompt('给它改个名字（最多 16 字）', cur);
-          if (name === null) return;
-          var r = renameBook(cur, name);
-          if (!r.ok) { toast('改名失败：' + r.why, 2800); return; }
-          if (r.same) return;
-          paintBook();
-          paintVoice();      // 音色槽位上的名字也刷新，别让两处对不上
-          persist();
-          toast('已改名为「' + r.renamed + '」');
+          openVbEdit('ren', cur, '新名字（最多 16 字）');
         });
+        onEl('#vb-' + n + '-ok', 'click', commitVbEdit);
+        onEl('#vb-' + n + '-no', 'click', closeVbEdit);
+        if (vbName) {
+          vbName.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); commitVbEdit(); }
+            else if (e.key === 'Escape') { e.preventDefault(); closeVbEdit(); }
+          });
+        }
         onEl('#vb-' + n + '-del', 'click', function () {
+          closeVbEdit();
           var cur = S[slotSelKey(n)];
           if (!cur) { toast('先在下拉框里选一个音色'); return; }
-          if (!window.confirm('从音色簿里删掉「' + cur + '」？\n只会少一条保存记录，音色 ID 本身不会动。')) return;
+          if (!vbDelBtn || !vbDelBtn.classList.contains('armed')) {
+            if (vbDelBtn) { vbDelBtn.classList.add('armed'); vbDelBtn.textContent = '再点确认'; }
+            toast('再点一次删除「' + cur + '」（不影响音色 ID）', 2600);
+            vbDelTimer = setTimeout(disarmVbDel, 4000);
+            return;
+          }
+          disarmVbDel();
           delBook(cur);
           paintBook();
           persist();
@@ -7489,6 +8166,7 @@ textarea{
     S.voice = VOICE_IDS[(i + 1) % VOICE_IDS.length];
     bindVoice();
     persist();
+    syncWorldbook(true, 'updateOnly');
     if (S.voice === 'off') { VOC.stopAll(); toast('语音已关闭'); return; }
     VOC.resume();
     if (VOC.buzzMode() && S.on) VOC.tick(S.env);
@@ -7783,6 +8461,7 @@ textarea{
         h.textContent = '测试台词：' + pick.text + '（'
           + (pick.kind === 'tease' ? '调教对白' : (pick.kind === 'self' ? '自己玩 · 气音' : '呻吟')) + '）';
       }
+      toast('正在试听：' + pick.text.slice(0, 22) + (pick.text.length > 22 ? '…' : ''), 2400);
       VOC.say(pick.text, { vol: S.voiceVol / 100, voice: pick.voice });
     } else {
       toast('振动音已开：启动装置就能听到');
@@ -7902,11 +8581,12 @@ textarea{
     if (!rec.blob) { toast('这条音频已不在本地'); return; }
     try {
       var url = URL.createObjectURL(rec.blob);
-      var a = document.createElement('a');
+      var hd = hostDoc();
+      var a = hd.createElement('a');
       a.href = url;
       a.download = 'toylink-' + safeName(recLine(rec).slice(0, 20)) + '-'
         + (rec.id || 'x') + '.' + ((rec.meta && rec.meta.format) || S.ttsFormat || 'mp3');
-      document.body.appendChild(a);
+      (hd.body || document.body).appendChild(a);
       a.click();
       a.remove();
       setTimeout(function () { URL.revokeObjectURL(url); }, 8000);
@@ -7935,10 +8615,11 @@ textarea{
         var bytes = zipBuild(items);
         var blob = new Blob([bytes], { type: 'application/zip' });
         var url = URL.createObjectURL(blob);
-        var a = document.createElement('a');
+        var hd = hostDoc();
+        var a = hd.createElement('a');
         a.href = url;
         a.download = 'toylink-voice-' + all.length + '.zip';
-        document.body.appendChild(a);
+        (hd.body || document.body).appendChild(a);
         a.click();
         a.remove();
         setTimeout(function () { URL.revokeObjectURL(url); }, 12000);
@@ -8139,6 +8820,7 @@ textarea{
     S.voiceSrc = VOICE_SRC_ORDER[(cur + 1) % VOICE_SRC_ORDER.length];
     bindVoice();
     persist();
+    syncWorldbook(true, 'updateOnly');
     toast('台词来源：' + VOICE_SRC_LABEL[S.voiceSrc] + '　'
       + (S.voiceSrc === 'body' ? '只念正文里的对白'
         : S.voiceSrc === 'ai' ? '只念读数里的「语音」' : '只念本地台词库'), 2600);
@@ -8173,9 +8855,17 @@ textarea{
     if (VOC.voiceOn() && S.voiceWarm && S.ttsTarget) warmVoice();
   }
 
-  $('#s-inject').addEventListener('click', function () { S.inject = !S.inject; bindSettings(); persist(); });
+  $('#s-inject').addEventListener('click', function () {
+    S.inject = !S.inject;
+    if (!S.inject) BRIDGE.uninject(['toy_state_sync']);
+    bindSettings();
+    persist();
+    paintMountStatus();
+  });
   $('#s-auto').addEventListener('click', function () {
     S.auto = !S.auto;
+    S.autoTouched = true;
+    if (!AUTO_SET_STAMP) AUTO_SET_STAMP = VERSION;
     bindSettings();
     persist();
     toast(S.auto ? '自动反应已开启' : '自动反应已关闭，不会再自动生成回复');
@@ -8202,9 +8892,14 @@ textarea{
     el.value = v;
     if (v === S.holder) return;   // change 和 blur 会先后各来一次，第二次什么都不做
     S.holder = v;
+    if (v) rememberHolder(v);
     persist();
-    syncWorldbook(true);          // {{char}} 要整本换掉
+    syncWorldbook(true, 'updateOnly');   // 仅在当前卡已装配时更新 {{char}}
     bindSettings();
+    paintMountStatus();
+    paintWearerPill();
+    syncVars(true);
+    if (!$('#v-config').hidden) { lastStatePaint = Date.now(); $('#state-box').value = stateText(true); }
     toast(v ? '对方改为 ' + v : '对方恢复为角色卡名', 2400);
   }
   $('#s-holder').addEventListener('change', commitHolder);
@@ -8226,7 +8921,7 @@ textarea{
     bindSettings();
     persist();
     S.lastEvent = '装置形态改为' + DEV[k].name;
-    syncWorldbook(true);
+    syncWorldbook(true, 'updateOnly');
     HAP.tap(22);
     toast('装置形态：' + DEV[k].name);
     if (k === 'ring' && S.body !== 'male') {
@@ -8237,7 +8932,7 @@ textarea{
     bindSettings();
     persist();
     S.lastEvent = (S.body === 'male') ? '反应写法改为男性身体' : '反应写法改为女性身体';
-    syncWorldbook(true);   // ④ 整条按身体换，必须重写
+    syncWorldbook(true, 'updateOnly');   // 仅在当前卡已装配时按身体重写 ④
     toast(S.body === 'male'
       ? '已切换：按男性身体写反应（顶点后有不应期）'
       : '已切换：按女性身体写反应（可连续高潮）');
@@ -8248,7 +8943,7 @@ textarea{
     bindSettings();
     persist();
     S.lastEvent = S.explicit ? '描写尺度改为直写' : '描写尺度改为忍耐 · 假装镇定';
-    syncWorldbook(true);   // ④⑧⑪ 整条换、⑤⑦⑨ 追加，必须重写
+    syncWorldbook(true, 'updateOnly');   // 仅在当前卡已装配时按尺度重写
     toast(S.explicit
       ? '已切换：直写（体内感觉与顶点照写）'
       : '已切换：忍耐 · 假装镇定（只写撑不住的样子）', 2600);
@@ -8308,61 +9003,106 @@ textarea{
       ? '改用 /trigger：酒馆原生流程，生成期间会被拦'
       : '改用 generate：不会撞上酒馆的生成锁');
   });
-  /* 「让 AI 一直戴着」：只管"脚本还要不要继续维护它"，不管"现在挂没挂"。
-     关掉不会摘掉已经挂上的那本——要在提示里说透，不然用户会以为关了就等于没了。
-     打开时顺手清掉 wbOpt：用户此刻是明确要它回来，不该还被"这张卡不装"的记录挡着。 */
+  /* 「自动维护角色卡世界书」（高级细控）：
+     打开时清掉本卡拔出记录并装配；关掉只停自动维护，不卸书（彻底卸载走上方主按钮）。 */
   $('#s-wb').addEventListener('click', function () {
     S.manageWb = !S.manageWb;
     if (S.manageWb) {
-      S.wbOpt = false;
+      setCardOptOut(false);
       bindSettings();
       persist();
-      toast('正在把这套设定写进去…');
-      syncWorldbook(false);
-      setTimeout(bindSettings, 900);
+      toast('正在把装置设定装配到当前卡…');
+      syncWorldbook(false, 'mount', function () { bindSettings(); paintMountStatus(); });
     } else {
       bindSettings();
       persist();
-      toast('脚本不再碰这套设定了。已经挂上的还留着继续生效 —— 要摘掉点「拔出来擦干净」', 6500);
+      paintMountStatus();
+      toast('已关闭自动维护。若要彻底卸载并清变量，请点上方「拔出并彻底清理」', 5500);
     }
   });
-  /* 「拔出来擦干净」：解绑 + 删书 + 记下"这张卡不装"。
-     不可逆，所以走两步 —— 第一下变成确认，再点一下才执行。
-     那颗记录是必须的：不然下次启动脚本又把它建回来，等于白拔。 */
+  /* 「拔出并彻底清理」：原子化完成停机 + 清定时/注入 + 清 18 个 toy_* 变量 + 联动关总控开关 +
+     按当前角色卡记入黑名单 + 解绑并删脚本世界书 + 检测残留卡自带世界书。 */
   var UNINSTALL_TIMER = 0;
   $('#s-uninstall').addEventListener('click', function () {
     var b = this;
     if (b.dataset.arm !== '1') {
       b.dataset.arm = '1';
-      b.textContent = '再点一下真删';
+      b.classList.add('armed');
+      b.textContent = '再点一下彻底拔出';
       clearTimeout(UNINSTALL_TIMER);
-      UNINSTALL_TIMER = setTimeout(function () { b.dataset.arm = ''; b.textContent = '拔出来擦干净'; }, 5000);
+      UNINSTALL_TIMER = setTimeout(function () {
+        b.dataset.arm = '';
+        b.classList.remove('armed');
+        b.textContent = '拔出并彻底清理';
+      }, 5000);
       return;
     }
+    clearTimeout(UNINSTALL_TIMER);
     b.dataset.arm = '';
-    b.textContent = '正在拔…';
-    S.wbOpt = true;
+    b.classList.remove('armed');
+    b.textContent = '正在清理…';
+
+    // 1) 若装置正在跑，先静音停机（不触发 AI 回复），掐断震动与声音
+    if (S.on) stop('已拔出装置', true);
+    else { HAP.kill(); AUD.stop(); VOC.stopAll(); }
+
+    // 2) 清空所有挂起触发与冻结状态
+    clearTimeout(PEND_TIMER); PEND_KIND = null;
+    clearTimeout(REACT_DEBOUNCE);
+    clearTimeout(PENDING_TIMER); PENDING = false;
+    clearTimeout(ACTION_EXPIRE);
+    holdOff(); markIdle(); markPending(false);
+
+    // 3) 重置会话运行态，撤销残留的单次注入并清空聊天里的 toy_* 状态变量
+    S.actions.length = 0;
+    S.lastActionNote = '';
+    S.beg = 0;
+    S.t = 0; S.aro = 0; S.stage = 1; S.hi = false; S.slow = 1; S.env = 0;
+    S.lastEvent = '装置已拔出清理';
+    S.stopReason = '已拔出装置';
+    hist.length = 0;
+    BRIDGE.uninject(['toy_state_sync']);
+    clearToyStateVars();
+
+    // 4) 联动关闭总控开关，按角色卡记入 opt-out（绝不被旧聊天变量复活）
+    S.manageWb = false;
+    S.inject = false;
+    S.auto = false;
+    S.autoTouched = true;
+    if (!AUTO_SET_STAMP) AUTO_SET_STAMP = VERSION;
+    setCardOptOut(true);
     persist();
+    bindSettings();
+    render();
+
+    // 5) 摘除绑定 + 删除脚本建的世界书 + 检查是否有卡自带世界书
     uninstallClean(function (msg) {
-      b.textContent = '拔出来擦干净';
-      toast(msg, 7000);
-      VOC.addLog('拔出来擦干净：' + msg, 'ok');
+      b.textContent = '拔出并彻底清理';
+      paintMountStatus();
+      paintWearerPill();
+      if (!$('#v-config').hidden) $('#state-box').value = stateText(true);
+      toast(msg, 7500);
+      VOC.addLog('拔出并彻底清理：' + msg, 'ok');
     });
   });
 
-  /* 「重新戴上装置」：清掉"这张卡不装"的记录，顺手打开总闸，把世界书写好挂回去。
-     两颗按钮都常驻，不按当前状态互斥 —— 用户要的是"两个动作都看得见"，
-     点错了给一句话反馈，比按钮变来变去好认。 */
+  /* 「装配到当前卡」：清掉本卡拔出记录，打开世界书维护与实时注入，立刻装配并同步状态。 */
   $('#s-wear').addEventListener('click', function () {
     var b = this;
-    S.wbOpt = false;
-    S.manageWb = true;   // 手动装 = 明确要它，总闸一并打开
+    setCardOptOut(false);
+    S.manageWb = true;
+    S.inject = true;
     bindSettings();
     persist();
-    b.textContent = '正在戴…';
-    toast('正在把这套设定写进去…');
-    syncWorldbook(false);
-    setTimeout(function () { b.textContent = '重新戴上装置'; bindSettings(); }, 1200);
+    b.textContent = '正在装配…';
+    toast('正在把装置设定装配到当前角色卡…');
+    syncWorldbook(false, 'mount', function () {
+      syncVars(true);
+      b.textContent = '装配到当前卡';
+      bindSettings();
+      paintMountStatus();
+      paintWearerPill();
+    });
   });
   $('#s-reset').addEventListener('click', function () { S.resetOnPeak = !S.resetOnPeak; bindSettings(); persist(); });
   $('#s-recfreq').addEventListener('click', function () { S.recFreq = !S.recFreq; bindSettings(); persist(); });
@@ -8392,13 +9132,19 @@ textarea{
     ['device', 'chat', 'voice', 'config'].forEach(function (v) {
       $('#v-' + v).hidden = (v !== view);
     });
+    var sh = $('#shell');
+    if (sh) sh.dataset.view = view;
     var ts = document.querySelectorAll('.tab');
     for (var i = 0; i < ts.length; i++) ts[i].classList.toggle('on', ts[i].dataset.go === view);
     if (view === 'chat') scrollFeed();
-    if (view === 'device') setTimeout(fitCanvas, 30);
+    if (view === 'device') { paintWearerPill(); setTimeout(fitCanvas, 30); }
     if (view === 'voice') { paintVoice(); VOC.repaintLog(); paintAudioList(); }
-    if (view === 'config') { lastStatePaint = Date.now(); $('#state-box').value = stateText(); }
+    if (view === 'config') { lastStatePaint = Date.now(); $('#state-box').value = stateText(true); paintMountStatus(); }
   }
+  onEl('#p-voice-log', 'toggle', function () { if (this.open) VOC.repaintLog(); });
+  onEl('#p-state-snap', 'toggle', function () {
+    if (this.open) { lastStatePaint = Date.now(); $('#state-box').value = stateText(true); }
+  });
 
   /* =========================================================
    * 10. 设置持久化 —— 分两处存，因为这两类东西的生命周期根本不同
@@ -8493,9 +9239,10 @@ textarea{
       toy_out_warm: S.voiceWarm,
       toy_out_warmset: !!S.warmTouched,   // 一起写进来：lsSave 是整份覆盖，漏了它会把预热标记冲掉
       toy_out_src: S.voiceSrc,
-      /* 「这张卡我不装装置设定」是跨对话的意愿，不是聊天内的临时状态：
-         存聊天变量的话，换个聊天它就被重置，世界书又自己长回来。 */
-      toy_out_wbopt: S.wbOpt,
+      /* 按角色卡名记录"已拔出清理"的映射表：序列化为字符串存储，避免酒馆 insertOrAssignVariables 深度合并导致删不掉旧键 */
+      toy_out_wbopt_cards: JSON.stringify(S.wbOptCards || {}),
+      toy_out_holder_hist: JSON.stringify(S.holderHist || {}),
+      toy_out_wbopt: isCardOptOut(),
       toy_out_haptap: S.hapticTap,
       toy_out_hapfol: S.hapticFollow,
       toy_out_audio: S.audio,
@@ -8520,7 +9267,7 @@ textarea{
       toy_cfg_recfreq: S.recFreq,
       toy_cfg_freeze: S.freezeOnGen,
       toy_cfg_managewb: S.manageWb,
-      toy_cfg_wbopt: S.wbOpt,
+      toy_cfg_wbopt: null,   // 已迁入按角色卡隔离的全局 toy_out_wbopt_cards，清理旧聊天键避免回流覆盖
       toy_cfg_sendmode: S.sendMode,
       toy_cfg_target: S.target,
       toy_cfg_holder: S.holder,
@@ -8618,8 +9365,35 @@ textarea{
        老存档里存的是旧默认 true，直接用会替用户继续花额度，所以那种情况落回新默认 false。 */
     if (g.toy_out_warmset === true) { S.warmTouched = true; if (typeof g.toy_out_warm === 'boolean') S.voiceWarm = g.toy_out_warm; }
     if (VOICE_SRC_ORDER.indexOf(g.toy_out_src) >= 0) S.voiceSrc = g.toy_out_src;
-    /* 「这张卡我不装装置设定」记在全局：它是意愿，不是聊天内的临时状态。 */
-    if (typeof g.toy_out_wbopt === 'boolean') S.wbOpt = g.toy_out_wbopt;
+    /* 按角色卡隔离的"已拔出清理"记录：兼容 JSON 字符串与对象，旧存档单布尔迁到当前卡 */
+    var rawOpt = g.toy_out_wbopt_cards;
+    if (typeof rawOpt === 'string' && rawOpt) {
+      try { rawOpt = JSON.parse(rawOpt); } catch (e) { rawOpt = null; }
+    }
+    if (rawOpt && typeof rawOpt === 'object' && !Array.isArray(rawOpt)) {
+      var optMap = {};
+      Object.keys(rawOpt).forEach(function (k) {
+        if (k && rawOpt[k] === true) optMap[k] = true;
+      });
+      S.wbOptCards = optMap;
+    } else if (g.toy_out_wbopt === true) {
+      S.wbOptCards = {};
+      S.wbOptCards[cardKey()] = true;
+    }
+    S.wbOpt = isCardOptOut();
+    var rawHist = g.toy_out_holder_hist;
+    if (typeof rawHist === 'string' && rawHist) {
+      try { rawHist = JSON.parse(rawHist); } catch (e) { rawHist = null; }
+    }
+    if (rawHist && typeof rawHist === 'object' && !Array.isArray(rawHist)) {
+      var hMap = {};
+      Object.keys(rawHist).forEach(function (k) {
+        if (k && Array.isArray(rawHist[k])) {
+          hMap[k] = rawHist[k].map(function (x) { return String(x || '').trim(); }).filter(Boolean).slice(0, 8);
+        }
+      });
+      S.holderHist = hMap;
+    }
     if (typeof g.toy_out_haptap === 'boolean') S.hapticTap = g.toy_out_haptap;
     if (typeof g.toy_out_hapfol === 'boolean') S.hapticFollow = g.toy_out_hapfol;
     if (typeof g.toy_out_audio === 'boolean') S.audio = g.toy_out_audio;
@@ -8646,7 +9420,12 @@ textarea{
     if (typeof v.toy_cfg_recfreq === 'boolean') S.recFreq = v.toy_cfg_recfreq;
     if (typeof v.toy_cfg_freeze === 'boolean') S.freezeOnGen = v.toy_cfg_freeze;
     if (typeof v.toy_cfg_managewb === 'boolean') S.manageWb = v.toy_cfg_managewb;
-    if (typeof v.toy_cfg_wbopt === 'boolean') S.wbOpt = v.toy_cfg_wbopt;
+    /* 本卡若已拔出清理，强制维持“未装配、未注入”状态，绝不被旧聊天存档翻回 */
+    if (isCardOptOut()) {
+      S.wbOpt = true;
+      S.manageWb = false;
+      S.inject = false;
+    }
     if (v.toy_cfg_sendmode === 'slash' || v.toy_cfg_sendmode === 'generate') S.sendMode = v.toy_cfg_sendmode;
     if (v.toy_cfg_target === 'user' || v.toy_cfg_target === 'char' || v.toy_cfg_target === 'self') S.target = v.toy_cfg_target;
     if (typeof v.toy_cfg_holder === 'string') S.holder = v.toy_cfg_holder.trim().slice(0, 24);
@@ -8759,6 +9538,7 @@ textarea{
 
     // 全屏 / 窗口切换：窄屏本来是全屏，宽屏默认窗口，可手动切
     var shellEl = $('#shell'), sizeBtn = $('#btn-size'), fitSw = $('#s-fit'), FIT_KEY = 'toylink_fit_mode';
+    if (shellEl) shellEl.dataset.view = 'device';
     function applyFit(on) {
       shellEl.classList.toggle('fit', on);
       if (sizeBtn) sizeBtn.textContent = on ? '⤡' : '⤢';
@@ -8789,8 +9569,9 @@ textarea{
       dot.classList.add('live');
       txt.textContent = '已连接酒馆';
       bindTavernEvents();
-      syncVars(true);
-      syncWorldbook(true, 'updateOnly');   // 只更新已经装过的那本；没装过就等玩家按「启动」
+      if (!isCardOptOut()) syncVars(true);
+      syncWorldbook(true, 'updateOnly', paintMountStatus);   // 只更新本卡已绑定的那本；未装配不新建不绑定
+      paintMountStatus();
       $('#env-hint').textContent = '运行环境：酒馆助手 iframe，接口就绪。装置状态写进聊天变量，并作为系统提示注入给角色；回复走' +
         (S.drive === 'inner' ? '面板内生成' : '酒馆聊天') + '。';
     } else {
@@ -8799,6 +9580,7 @@ textarea{
       $('#env-hint').textContent = '未检测到酒馆助手接口，当前为演示模式：界面、波形、触觉可用，角色回复由本地模板模拟。' +
         '把本文件作为前端界面载入酒馆助手后即可接入真实角色。';
       toast('演示模式：未检测到酒馆助手', 2600);
+      paintMountStatus();
     }
 
     // 首次交互解锁音频
@@ -8817,16 +9599,30 @@ textarea{
         AUD.update(0, hz());
       }
     });
-    window.addEventListener('pagehide', function () {
-      HAP.kill();
-      // 切聊天会重载脚本 iframe；两个 AudioContext 建在酒馆页面上，不关就一直挂在那里
-      try { if (AUD.ctx) { AUD.ctx.close(); AUD.ctx = null; } } catch (e) { /* noop */ }
+    var HB_TIMER = 0;
+    function disposeInner() {
+      if (HB_TIMER) { clearInterval(HB_TIMER); HB_TIMER = 0; }
+      if (raf) { try { cancelAnimationFrame(raf); } catch (e) { /* noop */ } raf = 0; }
+      if (BUSY_WATCH) { clearInterval(BUSY_WATCH); BUSY_WATCH = 0; }
+      clearTimeout(BUSY_GUARD);
+      clearTimeout(HOLD_GUARD);
+      clearTimeout(PENDING_TIMER);
+      clearTimeout(PEND_TIMER);
+      clearTimeout(REACT_DEBOUNCE);
+      clearTimeout(ACTION_EXPIRE);
+      clearTimeout(PD_TIMER);
+      clearTimeout(UNINSTALL_TIMER);
+      try { HAP.kill(); } catch (e) { /* noop */ }
+      try { AUD.stop(); if (AUD.ctx) { AUD.ctx.close(); AUD.ctx = null; } } catch (e) { /* noop */ }
       try { VOC.close(); } catch (e) { /* noop */ }
-    });
+    }
+    if (typeof TK_API !== 'undefined' && TK_API) TK_API.disposeInner = disposeInner;
+
+    window.addEventListener('pagehide', disposeInner);
 
     render();
     wakeLoop();
-    setInterval(heartbeat, 50);   // rAF 被挂起时的兜底心跳；装置关着时自动降到 ~4Hz
+    HB_TIMER = setInterval(heartbeat, 50);   // rAF 被挂起时的兜底心跳；装置关着时自动降到 ~4Hz
 
     // 后台问一次有没有新版，不阻塞启动、失败也不影响使用
     try { selfUpdate(); } catch (e) { /* noop */ }
@@ -8843,7 +9639,10 @@ textarea{
           $('#dot').classList.remove('demo');
           $('#dot').classList.add('live');
           $('#conn-txt').textContent = '已连接酒馆';
-          restore(); bindSettings(); bindTavernEvents(); syncVars(true); syncWorldbook(true);
+          restore(); bindSettings(); bindTavernEvents();
+          if (!isCardOptOut()) syncVars(true);
+          syncWorldbook(true, 'updateOnly', paintMountStatus);
+          paintMountStatus();
           $('#env-hint').textContent = '运行环境：酒馆助手 iframe，接口就绪。';
         }
       }, 1200);

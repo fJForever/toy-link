@@ -908,6 +908,7 @@ const body = [
   '    logCount: function () { try { return WIN.__toylink_log.logCount(); } catch (e) { return 0; } },',
   '    stop: function () {',
   '      try { if (NAV.vibrate) NAV.vibrate(0); } catch (e) { /* noop */ }',
+  '      try { if (TK_API && TK_API.disposeInner) TK_API.disposeInner(); } catch (e) { /* noop */ }',
   '      try { tkDispose(); } catch (e) { /* noop */ }',
   '      try { OFFALL(); } catch (e) { /* noop */ }',
   '      var h = BYID("' + HOST_ID + '"); if (h) h.remove();',
