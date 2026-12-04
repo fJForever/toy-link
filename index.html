@@ -2236,7 +2236,7 @@ textarea{
   'use strict';
 
   /* 版本号：改动时改这里，构建脚本会把它写进脚本版与角色卡，并做版本备份 */
-  var VERSION = '2.2.0';
+  var VERSION = '2.2.1';
   var BUILD_DATE = '2026-12-04';
 
   /* ── 作用对象切到「自己」（装置戴在玩家身上）时替换的三条 ──
@@ -2842,6 +2842,10 @@ textarea{
       var f = th('eventOn'); if (!f) return false;
       try { f(evt, fn); return true; } catch (e) { return false; }
     },
+    off: function (evt, fn) {
+      var f = th('eventRemoveListener'); if (!f) return false;
+      try { f(evt, fn); return true; } catch (e) { return false; }
+    },
     inject: function (prompts, opts) {
       var f = th('injectPrompts'); if (!f) return null;
       try { return f(prompts, opts); } catch (e) { return null; }
@@ -3103,7 +3107,8 @@ textarea{
     ttsNoModelHdr: false,        // 中转不吃 model 头时打开
     ttsExtraHdrs: '',            // 额外请求头（JSON 字符串）
     ttsLatency: 'low',           // low / balanced / normal
-    uiTheme: 'pink'              // 主题：pink（奶白微震·默认）/ device（奶白微震·黑夜模式）/ sfx（拟声词）/ minimal（简约）
+    uiTheme: 'pink',             // 主题：pink（奶白微震·默认）/ device（奶白微震·黑夜模式）/ sfx（拟声词）/ minimal（简约）
+    uiThemeV: 0                  // 主题迁移标记：2 表示用户在 v2.2.1+ 亲手选过主题；旧存档无此标记时一律落回新默认「奶白微震」
   };
   var LAST_REACT = 0;
   var PEND_KIND = null, PEND_TIMER = 0;
@@ -5053,7 +5058,7 @@ textarea{
       if (isVib) renderThemeFx();
       if (th === 'sfx' && S.on) { thSpawnSfx('mid', 18, 26, 68); thSpawnSfx('high', 82, 32, 74); }
     }, 30);
-    if (saveIt) persistGlobal();
+    if (saveIt) { S.uiThemeV = 2; persistGlobal(); }
   }
   function traceThHeart(ctx, cx, cy, s) {
     ctx.beginPath();
@@ -10124,7 +10129,8 @@ textarea{
       toy_out_hapfol: S.hapticFollow,
       toy_out_audio: S.audio,
       toy_out_voice: S.voice,
-      toy_out_uitheme: S.uiTheme
+      toy_out_uitheme: S.uiTheme,
+      toy_out_uitheme_v: S.uiThemeV || 0
     };
     lsSave(g);                       // 本机兜底：酒馆没就绪、或全局变量不可用时也记得住
     BRIDGE.setVars(g, 'global');     // 全局变量：跟着用户存档走
@@ -10237,8 +10243,16 @@ textarea{
       }
       S.voiceBook = bk;
     }
-    if (g.toy_out_uitheme === 'hypno' || g.toy_out_uitheme === 'hud') S.uiTheme = 'pink';
-    else if (['pink', 'device', 'sfx', 'minimal'].indexOf(g.toy_out_uitheme) >= 0) S.uiTheme = g.toy_out_uitheme;
+    /* 界面主题：只有带 v2.2.1+ 迁移标记（toy_out_uitheme_v === 2）才沿用存档，
+       否则忽略旧版默认写入的 minimal/sfx/hud，确保升级后默认展示「奶白微震」。 */
+    if (g.toy_out_uitheme_v === 2) {
+      S.uiThemeV = 2;
+      if (g.toy_out_uitheme === 'hypno' || g.toy_out_uitheme === 'hud') S.uiTheme = 'pink';
+      else if (['pink', 'device', 'sfx', 'minimal'].indexOf(g.toy_out_uitheme) >= 0) S.uiTheme = g.toy_out_uitheme;
+    } else {
+      S.uiTheme = 'pink';
+      S.uiThemeV = 0;
+    }
     if (typeof g.toy_out_vol === 'number') S.voiceVol = clamp(g.toy_out_vol, 0, 100);
     if (typeof g.toy_out_auto === 'boolean') S.voiceAuto = g.toy_out_auto;
     /* 预热：只有用户亲手改过（toy_out_warmset）才沿用存档值。
@@ -10374,22 +10388,32 @@ textarea{
   /* =========================================================
    * 11. 酒馆事件监听
    * ======================================================= */
+  var TAV_BOUND = [];
+  function bindTav(evt, fn) {
+    if (BRIDGE.on(evt, fn)) TAV_BOUND.push([evt, fn]);
+  }
+  function unbindTavernEvents() {
+    for (var i = 0; i < TAV_BOUND.length; i++) {
+      try { BRIDGE.off(TAV_BOUND[i][0], TAV_BOUND[i][1]); } catch (e) { /* noop */ }
+    }
+    TAV_BOUND = [];
+  }
   function bindTavernEvents() {
-    if (!BRIDGE.ready) return;
+    if (!BRIDGE.ready || TAV_BOUND.length) return;
     // 新楼层到达 = 这一轮生成结束了，先把冻结解掉。
     // 注意这里不再把正文搬进面板：面板现在只显示心声，而心声是随正文一起
     // 生成、随即被剥掉的（正文落库时已经不含 <TOY>），从楼层里捞不到。
     // 正文本身就在聊天记录里躺着，不需要面板再复述一遍。
-    BRIDGE.on(EVT.MSG_RECEIVED, function () {
+    bindTav(EVT.MSG_RECEIVED, function () {
       markIdle();
     });
     // 生成状态：AI 在回复中时不要调用 /trigger，酒馆会直接拦掉
-    BRIDGE.on(EVT.GEN_STARTED, markBusy);
-    BRIDGE.on(EVT.GEN_ENDED, markIdle);
-    BRIDGE.on(EVT.GEN_STOPPED, markIdle);      // 被停止按钮打断
-    BRIDGE.on(EVT.JS_GEN_STARTED, markBusy);   // 面板内 generate()
-    BRIDGE.on(EVT.JS_GEN_ENDED, markIdle);
-    BRIDGE.on(EVT.CHAT_CHANGED, function () { location.reload(); });
+    bindTav(EVT.GEN_STARTED, markBusy);
+    bindTav(EVT.GEN_ENDED, markIdle);
+    bindTav(EVT.GEN_STOPPED, markIdle);      // 被停止按钮打断
+    bindTav(EVT.JS_GEN_STARTED, markBusy);   // 面板内 generate()
+    bindTav(EVT.JS_GEN_ENDED, markIdle);
+    bindTav(EVT.CHAT_CHANGED, function () { location.reload(); });
   }
 
   /* =========================================================
@@ -10560,6 +10584,7 @@ textarea{
       clearTimeout(ACTION_EXPIRE);
       clearTimeout(PD_TIMER);
       clearTimeout(UNINSTALL_TIMER);
+      try { unbindTavernEvents(); } catch (e) { /* noop */ }
       try { HAP.kill(); } catch (e) { /* noop */ }
       try { AUD.stop(); if (AUD.ctx) { AUD.ctx.close(); AUD.ctx = null; } } catch (e) { /* noop */ }
       try { VOC.close(); } catch (e) { /* noop */ }
