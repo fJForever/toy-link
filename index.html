@@ -100,30 +100,30 @@ button{border:0;background:none;cursor:pointer}
 
 /* ---------- 顶栏 ---------- */
 .bar{
-  position:relative;z-index:5;flex:none;
-  display:flex;align-items:center;gap:10px;
-  padding:calc(var(--safe-t) + 12px) 16px 12px;
+  position:relative;z-index:8;flex:none;
+  display:flex;align-items:center;gap:6px;
+  padding:calc(var(--safe-t) + 12px) 14px 10px;
 }
-.brand{display:flex;align-items:center;gap:8px;min-width:0}
+.brand{display:flex;align-items:center;gap:7px;min-width:0}
 .logo{
   /* 装置本体（和悬浮球同一只 C 形）：梅紫哑光硅胶 + 香槟金环，不垫底盘、不画高光 */
-  width:30px;height:30px;flex:none;display:grid;place-items:center;
+  width:28px;height:28px;flex:none;display:grid;place-items:center;
   filter:drop-shadow(0 1.5px 2px rgba(0,0,0,.5));
 }
-.logo svg{width:30px;height:30px;display:block;overflow:visible}
+.logo svg{width:28px;height:28px;display:block;overflow:visible}
 .brand b{
-  font-size:12px;letter-spacing:.22em;font-weight:700;text-transform:uppercase;
+  font-size:12px;letter-spacing:.18em;font-weight:700;text-transform:uppercase;
   white-space:nowrap;color:var(--text);
 }
 .brand b i{font-style:normal;color:var(--cyan)}
 .brand .ver{
-  font-size:9.5px;letter-spacing:.06em;color:var(--dim-2);
+  font-size:9.5px;letter-spacing:.05em;color:var(--dim-2);
   white-space:nowrap;margin-left:-2px;
 }
 .conn{
-  margin-left:auto;display:flex;align-items:center;gap:6px;
-  font-size:11px;color:var(--dim);
-  padding:5px 10px;border:1px solid var(--line);border-radius:999px;
+  margin-left:auto;display:flex;align-items:center;gap:5px;
+  font-size:10.5px;color:var(--dim);
+  padding:4px 8px;border:1px solid var(--line);border-radius:999px;
   background:var(--card);white-space:nowrap;
 }
 .dot{width:7px;height:7px;border-radius:50%;background:var(--dim-2);flex:none}
@@ -135,12 +135,22 @@ button{border:0;background:none;cursor:pointer}
 
 /* 顶栏小按钮 */
 .bar-btn{
-  flex:none;width:30px;height:30px;margin-left:8px;border-radius:10px;
+  flex:none;width:28px;height:28px;margin-left:0;border-radius:9px;
   border:1px solid var(--line);background:var(--card);color:var(--dim);
   font-size:12px;line-height:1;display:grid;place-items:center;
+  transition:transform .12s,border-color .16s,background .16s,color .16s;
 }
 .bar-btn:active{transform:scale(.94)}
+.bar-btn.bar-th{color:var(--hot-2);border-color:var(--hot-a35)}
+.bar-btn.bar-th svg{width:15px;height:15px;display:block}
+.bar-btn.bar-th.on{background:var(--hot-a20);border-color:var(--hot-a75);color:var(--text)}
 @media (max-width:859px){ .bar-btn.narrow-hide{display:none} }
+@media (max-width:380px){
+  .bar{gap:5px;padding-left:12px;padding-right:12px}
+  .brand b{letter-spacing:.12em}
+  .brand .ver{font-size:9px}
+  .conn{padding:4px 7px;font-size:10px}
+}
 
 /* ---------- 作用对象切换（常驻，面板最上方） ----------
    这一档换的不是参数，是整台机器谁说了算：
@@ -232,7 +242,7 @@ button{border:0;background:none;cursor:pointer}
 /* 请求停止：遥控器在 TA 手里时，这是玩家唯一还能做的事。
    放在电源区上方常驻，不跟着内容滚 —— 做成呼吸的样子，因为它得一直勾着人去按。
    配色走琥珀而不是主色：主色是"谁在掌控"，求饶是另一回事，混在一起两个按钮会糊成一团。 */
-.begbar{flex:none;padding:0 16px 10px}
+.begbar{position:relative;z-index:5;flex:none;padding:0 16px 10px}
 .begbar[hidden]{display:none}
 .beg{
   display:flex;flex-direction:column;align-items:center;gap:3px;
@@ -490,7 +500,7 @@ input[type=range]::-moz-range-thumb{
 
 /* ---------- 电源键 ---------- */
 /* 「先说一句再催」：底栏上方整行输入。留空就是纯粹的催一下，行为和以前一模一样。 */
-.nowline{flex:none;padding:0 16px 10px}
+.nowline{position:relative;z-index:5;flex:none;padding:0 16px 10px}
 .nowline input{
   width:100%;box-sizing:border-box;padding:9px 11px;border-radius:11px;
   font-size:13px;border:1px solid var(--line);background:rgba(0,0,0,.35);outline:none;
@@ -972,26 +982,80 @@ textarea{
 /* ---------- 窄屏弹窗按钮防折行 & 语音模型框放宽 ---------- */
 .hm-sec{flex:1 1 auto;white-space:nowrap;padding:8px 7px;font-size:11px}
 
-/* ---------- 主页顶部四主题快捷切换条 ---------- */
-.themebar{
-  display:grid;grid-template-columns:repeat(4,1fr);gap:4px;
-  margin:0 0 8px;padding:3px;border-radius:12px;
-  border:1px solid var(--line);background:rgba(238,222,242,.03);
+/* ---------- 顶栏弹出式五主题菜单（零纵向占位，全页签可切） ---------- */
+.theme-pop{
+  position:absolute;top:calc(var(--safe-t) + 46px);right:12px;z-index:96;
+  width:218px;padding:6px;border-radius:15px;
+  border:1px solid var(--line-2);background:rgba(24,12,26,.96);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  box-shadow:0 16px 40px rgba(0,0,0,.62);
+  display:flex;flex-direction:column;gap:3px;
+  animation:tpIn .16s cubic-bezier(.2,.8,.3,1);
 }
-.themebar .tbtn{
-  padding:6px 2px;border-radius:9px;font-size:11px;font-weight:600;
-  color:var(--dim);letter-spacing:.02em;white-space:nowrap;
-  border:1px solid transparent;transition:all .16s;
+.theme-pop[hidden]{display:none}
+@keyframes tpIn{from{opacity:0;transform:translateY(-6px) scale(.97)}to{opacity:1;transform:none}}
+.tp-hd{
+  padding:4px 8px 5px;font-size:10px;font-weight:700;letter-spacing:.14em;
+  color:var(--dim-2);text-transform:uppercase;border-bottom:1px solid var(--line);margin-bottom:2px;
 }
-.themebar .tbtn:active{transform:scale(.96)}
-.themebar .tbtn.on{
-  color:#fff6f0;border-color:var(--hot-a55);
-  background:linear-gradient(180deg,var(--hot-a28),var(--hot-a12));
-  box-shadow:0 2px 8px rgba(0,0,0,.22);
+.tp-item{
+  width:100%;padding:7px 9px;border-radius:10px;border:1px solid transparent;
+  display:flex;align-items:center;gap:9px;text-align:left;
+  color:var(--text);transition:background .14s,border-color .14s,transform .1s;
+}
+.tp-item:hover{background:var(--card-2)}
+.tp-item:active{transform:scale(.98)}
+.tp-item.on{
+  background:linear-gradient(180deg,var(--hot-a20),var(--hot-a12));
+  border-color:var(--hot-a55);
+}
+.tp-dot{
+  width:14px;height:14px;border-radius:50%;flex:none;
+  border:1.5px solid rgba(255,255,255,.35);box-shadow:0 1px 4px rgba(0,0,0,.3);
+}
+.tp-dot.d-min{background:linear-gradient(135deg,#c06cc2,#76207a)}
+.tp-dot.d-sfx{background:linear-gradient(135deg,#ff90cb,#ff3e90)}
+.tp-dot.d-dev{background:linear-gradient(135deg,#d6bd96,#8b3891)}
+.tp-dot.d-pink{
+  background:linear-gradient(135deg,#ffffff 0 46%,#ff83bc 54% 100%);
+  border-color:#e5488f;
+}
+.tp-txt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.tp-txt b{font-size:12px;font-weight:700;color:var(--text);line-height:1.2}
+.tp-txt small{font-size:9.5px;color:var(--dim);line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tp-chk{font-size:12px;font-weight:800;color:var(--cyan);opacity:0;flex:none}
+.tp-item.on .tp-chk{opacity:1}
+/* 奶白微震主卡片 + 内嵌日/夜模式切换条 */
+.tp-group{
+  border-radius:11px;border:1px solid transparent;padding:2px;
+  transition:background .14s,border-color .14s;
+}
+.tp-group.on{
+  background:linear-gradient(180deg,var(--hot-a20),var(--hot-a12));
+  border-color:var(--hot-a55);
+}
+.tp-group .tp-item{padding:6px 7px;border:0;background:transparent}
+.tp-group .tp-item:hover{background:transparent}
+.tp-group .tp-item.on{background:transparent;border-color:transparent}
+.tp-mode-row{
+  display:grid;grid-template-columns:1fr 1fr;gap:4px;
+  margin:2px 6px 5px;padding:3px;border-radius:9px;
+  background:rgba(0,0,0,.26);border:1px solid var(--line);
+}
+.tp-seg{
+  padding:4px 6px;border-radius:7px;font-size:10.5px;font-weight:700;
+  color:var(--dim);text-align:center;white-space:nowrap;
+  transition:background .14s,color .14s,box-shadow .14s;
+}
+.tp-seg:active{transform:scale(.96)}
+.tp-seg.on{
+  color:#fff6f9;background:linear-gradient(180deg,var(--hot-a45),var(--hot-a28));
+  box-shadow:0 2px 6px rgba(0,0,0,.28);
 }
 
-/* ---------- 四主题全局氛围覆盖层 ---------- */
-.th-manga-lines,.th-vignette,.th-glass,.th-sfx-layer{
+/* ---------- 主题全局氛围覆盖层 ---------- */
+#shell[data-theme="pink"]::after{display:none}
+.th-manga-lines,.th-sfx-layer{
   position:absolute;inset:0;pointer-events:none;
 }
 .th-manga-lines{
@@ -1003,11 +1067,6 @@ textarea{
 }
 #shell[data-theme="sfx"] .th-manga-lines{animation:thSpin 20s linear infinite}
 @keyframes thSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
-.th-vignette{
-  z-index:1;opacity:0;transition:opacity .3s;
-  background:radial-gradient(circle at 50% 34%, transparent 28%, rgba(228,58,104,.44) 100%);
-}
-.th-glass{width:100%;height:100%;z-index:3}
 .th-sfx-layer{z-index:6;overflow:hidden}
 .th-sfx-pop{
   --dur:1.7s;--rot:0deg;
@@ -1028,42 +1087,7 @@ textarea{
 }
 @keyframes thFlash{0%{opacity:1}32%{opacity:.84}100%{opacity:0}}
 
-/* ② 失控 HUD 主题样式 */
-#shell[data-theme="hud"]{
-  background-image:
-    radial-gradient(130% 75% at 50% 18%, rgba(210,48,96,.24), transparent 64%),
-    radial-gradient(110% 60% at 88% 8%, var(--bg-glow-2), transparent 58%),
-    linear-gradient(180deg,#210a18 0%, #140710 55%, #090308 100%);
-}
-#shell[data-theme="hud"] .ring{cursor:pointer;touch-action:none}
-#shell[data-theme="hud"] .readout .big{
-  font-family:"Playfair Display","Didot","Georgia","Songti SC","Noto Serif SC",serif;
-  font-style:italic;font-weight:600;color:#fbf3ea;
-  text-shadow:0 0 24px rgba(224,86,111,.36);
-}
-#shell[data-theme="hud"] .readout .big small{font-style:normal;color:var(--cyan)}
-#shell[data-theme="hud"].th-defocus .readout{filter:blur(.8px)}
-.th-aura{position:absolute;inset:-22px;width:calc(100% + 44px);height:calc(100% + 44px);pointer-events:none;display:none}
-#shell[data-theme="hud"] .th-aura{display:block}
-.th-sil{position:absolute;inset:12px;width:calc(100% - 24px);height:calc(100% - 24px);pointer-events:none;opacity:0;display:none;transition:opacity .25s,transform .14s}
-#shell[data-theme="hud"] .th-sil{display:block}
-.th-hud-strip{display:none;flex-direction:column;gap:6px;margin:2px 0 4px}
-#shell[data-theme="hud"] .th-hud-strip{display:flex}
-.th-whisper{
-  padding:5px 11px;border-radius:999px;text-align:center;font-size:11.5px;
-  font-style:italic;color:#ffdce6;letter-spacing:.05em;
-  border:1px solid rgba(240,104,142,.34);
-  background:linear-gradient(90deg,rgba(230,68,116,.14),rgba(192,108,194,.10),rgba(230,68,116,.14));
-}
-.th-bio{
-  display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:5px 8px;border-radius:11px;
-  border:1px solid rgba(244,108,148,.32);background:linear-gradient(180deg,rgba(236,68,118,.14),rgba(160,36,82,.05));
-  font-size:10.5px;color:var(--dim);font-variant-numeric:tabular-nums;
-}
-.th-bio span b{color:#ffd2dc;font-weight:600;margin-left:3px}
-.th-bio span em{font-style:normal;color:var(--cyan);margin-right:2px}
-
-/* ③ 拟声词（日系搏动水晶心）主题样式 */
+/* ② 拟声词（日系搏动水晶心）主题样式 */
 #shell[data-theme="sfx"]{
   background-color:#1c0718;
   background-image:
@@ -1105,14 +1129,16 @@ textarea{
 .th-erow .ef.ple{background:linear-gradient(90deg,#ff8ac2,#ff3f8e,#ffe3f1)}
 .th-erow .ev{width:38px;text-align:right;font-variant-numeric:tabular-nums;color:#ffc4e0}
 
-/* ④ 装置微震台主题样式 */
-#shell[data-theme="device"] .ring{display:none}
+/* ④ 暗夜微震台 / ⑤ 粉白微震共享真机舞台样式 */
+#shell[data-theme="device"] .ring,
+#shell[data-theme="pink"] .ring{display:none}
 .th-dev-box{
   display:none;position:relative;width:100%;max-width:300px;min-height:min(232px,31vh);
   flex-direction:column;align-items:center;justify-content:center;gap:4px;
   cursor:pointer;touch-action:none;user-select:none;
 }
-#shell[data-theme="device"] .th-dev-box{display:flex}
+#shell[data-theme="device"] .th-dev-box,
+#shell[data-theme="pink"] .th-dev-box{display:flex}
 .th-dev-stage{position:relative;width:196px;height:170px;display:grid;place-items:center}
 .th-dev-stage canvas{position:absolute;inset:-14px;width:calc(100% + 28px);height:calc(100% + 28px);pointer-events:none}
 .th-dev-svg{position:relative;z-index:2;width:154px;height:154px;display:grid;place-items:center;will-change:transform}
@@ -1125,9 +1151,15 @@ textarea{
 }
 .th-dev-ro .dbig small{font-size:14px;font-style:normal;color:var(--cyan);margin-left:2px}
 .th-dev-ro .dmeta{font-size:11px;color:var(--hot-2);letter-spacing:.06em}
+@media (max-height:640px){
+  .th-dev-box{min-height:158px;gap:2px}
+  .th-dev-stage{width:154px;height:128px}
+  .th-dev-svg{width:120px;height:120px}
+  .th-dev-svg svg{width:116px;height:116px}
+  .th-dev-ro .dbig{font-size:27px}
+}
 
-/* 波形区随四主题差异化 */
-#shell[data-theme="hud"] .wave-wrap,
+/* 波形区随主题差异化 */
 #shell[data-theme="device"] .wave-wrap{
   border-color:transparent;background:transparent;height:74px;
   -webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 10%,#000 90%,transparent 100%);
@@ -1137,13 +1169,303 @@ textarea{
   border:1.5px dashed rgba(255,148,200,.42);background:rgba(255,72,148,.08);height:72px;
 }
 #shell[data-theme="sfx"] .wave-tag{color:#ffc4e0;font-weight:700}
+
+/* ⑤ 粉白微震主题（纯粹糖果粉白浅色风格 × 樱粉硅胶装置微震台） */
+#shell[data-theme="pink"]{
+  --bg:#fff6fa;
+  --h-soft:#ffe6f2;
+  --bg-glow-1:rgba(255,131,188,.24);
+  --bg-glow-2:rgba(229,72,143,.10);
+  --card:rgba(255,255,255,.90);
+  --card-2:rgba(255,244,250,.95);
+  --line:rgba(229,72,143,.20);
+  --line-2:rgba(229,72,143,.38);
+  --hot:#ff83bc;
+  --hot-2:#e5488f;
+  --hot-deep:#d4327c;
+  --hot-a12:rgba(255,131,188,.14);
+  --hot-a20:rgba(255,131,188,.24);
+  --hot-a28:rgba(255,131,188,.34);
+  --hot-a35:rgba(255,131,188,.42);
+  --hot-a45:rgba(229,72,143,.48);
+  --hot-a55:rgba(229,72,143,.58);
+  --hot-a75:rgba(229,72,143,.78);
+  --cyan:#e5488f;
+  --cyan-a08:rgba(229,72,143,.10);
+  --cyan-a40:rgba(229,72,143,.40);
+  --cyan-a75:rgba(229,72,143,.78);
+  --amber:#d46b1a;
+  --text:#341526;
+  --dim:#7c4a64;
+  --dim-2:#9e6b86;
+  color-scheme:light;
+  background-color:#fff6fa;
+  background-image:
+    radial-gradient(120% 62% at 50% 10%, rgba(255,131,188,.26) 0%, rgba(255,198,224,.14) 44%, transparent 72%),
+    radial-gradient(90% 50% at 88% 86%, rgba(255,152,202,.16) 0%, transparent 65%),
+    linear-gradient(180deg,#ffedf5 0%,#fff9fc 48%,#ffedf5 100%);
+}
+#shell[data-theme="pink"].tgt-user{
+  --bg:#fff2f5;
+  --h-soft:#ffdde7;
+  --card:rgba(255,255,255,.91);
+  --card-2:rgba(255,240,245,.96);
+  --line:rgba(184,31,77,.22);
+  --line-2:rgba(184,31,77,.42);
+  --hot:#e64676;
+  --hot-2:#b81f4d;
+  --hot-deep:#9e1640;
+  --hot-a12:rgba(230,70,118,.14);
+  --hot-a20:rgba(230,70,118,.24);
+  --hot-a28:rgba(230,70,118,.34);
+  --hot-a35:rgba(230,70,118,.42);
+  --hot-a45:rgba(184,31,77,.48);
+  --hot-a55:rgba(184,31,77,.58);
+  --hot-a75:rgba(184,31,77,.78);
+  --cyan:#b81f4d;
+  --cyan-a08:rgba(184,31,77,.10);
+  --cyan-a40:rgba(184,31,77,.40);
+  --cyan-a75:rgba(184,31,77,.78);
+  --text:#36101c;
+  --dim:#853b52;
+  --dim-2:#a66075;
+  background-color:#fff2f5;
+  background-image:
+    radial-gradient(120% 62% at 50% 10%, rgba(230,70,118,.22) 0%, rgba(255,180,202,.14) 44%, transparent 72%),
+    radial-gradient(90% 50% at 88% 86%, rgba(230,70,118,.14) 0%, transparent 65%),
+    linear-gradient(180deg,#ffe6ee 0%,#fff6f9 48%,#ffe4ec 100%);
+}
+/* 粉白主题下的微震台：柔白瓷光托盘 + 樱粉柔影 + 清晰梅黑读数 */
+#shell[data-theme="pink"] .th-dev-stage::before{
+  content:"";position:absolute;width:154px;height:154px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,rgba(255,255,255,.96) 0%,rgba(255,235,245,.72) 62%,transparent 76%);
+  border:1.5px solid var(--line);
+  box-shadow:0 10px 28px rgba(229,72,143,.16),inset 0 0 0 6px rgba(255,255,255,.65);
+}
+#shell[data-theme="pink"] .th-dev-svg svg{
+  filter:drop-shadow(0 10px 20px rgba(229,72,143,.30));
+}
+#shell[data-theme="pink"].tgt-user .th-dev-svg svg{
+  filter:drop-shadow(0 10px 20px rgba(184,31,77,.30));
+}
+#shell[data-theme="pink"] .th-dev-ro{align-items:center;gap:8px;margin-top:2px}
+#shell[data-theme="pink"] .th-dev-ro .dbig{
+  color:var(--text);text-shadow:0 2px 12px rgba(229,72,143,.18);
+}
+#shell[data-theme="pink"] .th-dev-ro .dbig small{color:var(--hot-2);font-weight:700}
+#shell[data-theme="pink"] .th-dev-ro .dmeta{
+  padding:3px 10px;border-radius:999px;font-size:10.5px;font-weight:700;letter-spacing:.03em;
+  background:rgba(255,255,255,.94);border:1.5px solid var(--line-2);color:var(--hot-2);
+  box-shadow:0 2px 8px rgba(229,72,143,.12);white-space:nowrap;
+}
+@media (max-height:640px){
+  #shell[data-theme="pink"] .th-dev-stage::before{width:120px;height:120px}
+}
+
+/* 粉白主题全组件浅色高可读适配 */
+#shell[data-theme="pink"] .bar{
+  background:linear-gradient(180deg,rgba(255,255,255,.84) 0%,rgba(255,255,255,.32) 82%,transparent 100%);
+  backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);
+}
+#shell[data-theme="pink"] .logo{
+  border-radius:50%;background:#fff;border:2px solid var(--hot-2);
+  padding:3px;filter:none;box-shadow:0 2px 6px rgba(229,72,143,.26);
+}
+#shell[data-theme="pink"] .logo svg{width:20px;height:20px}
+#shell[data-theme="pink"] .brand .ver{color:var(--dim);font-weight:600}
+#shell[data-theme="pink"] .conn{
+  background:rgba(255,255,255,.92);border:1.5px solid var(--line-2);
+  box-shadow:0 2px 8px rgba(229,72,143,.14);font-weight:600;
+}
+#shell[data-theme="pink"] .bar-btn{
+  background:rgba(255,255,255,.90);border:1.5px solid var(--line-2);color:var(--text);
+  box-shadow:0 2px 6px rgba(229,72,143,.14);
+}
+#shell[data-theme="pink"] .bar-btn.bar-th{color:var(--hot-2)}
+#shell[data-theme="pink"] .bar-btn.bar-th.on{background:var(--hot-2);border-color:var(--hot-2);color:#fff}
+#shell[data-theme="pink"] .tgtbar{
+  background:rgba(255,255,255,.94);border:1.5px solid var(--line-2);
+  backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  box-shadow:0 3px 12px rgba(229,72,143,.12);
+}
+#shell[data-theme="pink"] .tgtbar.locked{opacity:1;background:rgba(255,255,255,.94)}
+#shell[data-theme="pink"] .tgtbar.locked .tgt-ind{filter:saturate(.82)}
+#shell[data-theme="pink"] .tgtbar.locked .tgt:not(.on){opacity:.72}
+#shell[data-theme="pink"] .tgt-ind{
+  background:linear-gradient(135deg,var(--hot),var(--hot-2));
+  border-color:transparent;box-shadow:0 2px 8px var(--hot-a35);
+}
+#shell[data-theme="pink"] .tgt.on{color:#fff}
+#shell[data-theme="pink"] #v-chat,
+#shell[data-theme="pink"] #v-voice,
+#shell[data-theme="pink"] #v-config{
+  padding-top:8px;
+}
+#shell[data-theme="pink"] .wave-wrap{
+  background:rgba(255,255,255,.90);border:1.5px solid var(--line-2);
+  box-shadow:0 3px 12px rgba(229,72,143,.10);
+}
+#shell[data-theme="pink"] .wave-tag{color:var(--hot-2);font-weight:700}
+#shell[data-theme="pink"] .phase-head{
+  padding:4px 10px;border-radius:10px;background:rgba(255,255,255,.92);
+  border:1px solid var(--line);box-shadow:0 2px 8px rgba(229,72,143,.08);
+}
+#shell[data-theme="pink"] .phases{
+  margin:6px 0 4px;padding:5px 8px;border-radius:10px;
+  background:rgba(255,255,255,.92);border:1px solid var(--line);
+  box-shadow:0 2px 8px rgba(229,72,143,.08);
+}
+#shell[data-theme="pink"] .phase{height:5px;background:rgba(229,72,143,.18);border:0}
+#shell[data-theme="pink"] .phase i{background:linear-gradient(90deg,var(--hot),var(--hot-2))}
+#shell[data-theme="pink"] .freeze{background:rgba(255,255,255,.92);border-color:var(--hot-2);color:var(--hot-2)}
+#shell[data-theme="pink"] .gate button{
+  background:rgba(255,255,255,.92);border:1.5px solid var(--line);color:var(--dim);font-weight:600;
+}
+#shell[data-theme="pink"] .gate button.on{
+  background:linear-gradient(135deg,#fff0f7,#ffe0ef);border-color:var(--hot-2);color:var(--hot-deep);
+  box-shadow:0 3px 10px var(--hot-a20);
+}
+#shell[data-theme="pink"] .panel{
+  border:1.5px solid var(--line);box-shadow:0 4px 14px rgba(229,72,143,.09);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#shell[data-theme="pink"] .panel h3 .tag.ok,
+#shell[data-theme="pink"] details.panel.fold>summary .tag.ok{
+  color:#147a4f;background:rgba(31,166,111,.14);border-color:rgba(31,166,111,.38);
+}
+#shell[data-theme="pink"] .mode{background:#fff8fc;border:1.5px solid var(--line)}
+#shell[data-theme="pink"] .mode svg{color:var(--hot-2);opacity:.85}
+#shell[data-theme="pink"] .mode.lk{opacity:.68;background:rgba(255,255,255,.90)}
+#shell[data-theme="pink"] .mode.lk::after{color:#c85210;font-weight:800;opacity:1}
+#shell[data-theme="pink"] .mode.on{
+  background:linear-gradient(135deg,var(--hot),var(--hot-2));
+  border-color:transparent;box-shadow:0 4px 12px var(--hot-a35);
+}
+#shell[data-theme="pink"] .mode.on svg,
+#shell[data-theme="pink"] .mode.on span{color:#fff}
+#shell[data-theme="pink"] #v-device.locked .mode.on{
+  background:linear-gradient(135deg,var(--hot),var(--hot-2));border-color:transparent;
+}
+#shell[data-theme="pink"] input[type=range]::-webkit-slider-runnable-track{
+  background:linear-gradient(90deg,var(--hot-2) var(--p,50%),rgba(229,72,143,.18) var(--p,50%));
+}
+#shell[data-theme="pink"] input[type=range]::-webkit-slider-thumb{
+  background:#fff;border:3px solid var(--hot-2);box-shadow:0 2px 8px rgba(229,72,143,.34);
+}
+#shell[data-theme="pink"] input[type=range]::-moz-range-track{background:rgba(229,72,143,.18)}
+#shell[data-theme="pink"] input[type=range]::-moz-range-progress{background:var(--hot-2)}
+#shell[data-theme="pink"] input[type=range]::-moz-range-thumb{background:#fff;border:3px solid var(--hot-2)}
+#shell[data-theme="pink"] .chip{background:#fff;border-color:var(--line);color:var(--dim)}
+#shell[data-theme="pink"] .chip.on{background:var(--hot-2);border-color:var(--hot-2);color:#fff}
+#shell[data-theme="pink"] .chip.save{background:linear-gradient(135deg,var(--hot),var(--hot-2));border-color:transparent;color:#fff}
+#shell[data-theme="pink"] .chip.danger-btn{color:#bf2640;background:#fff0f3;border-color:rgba(217,56,90,.42)}
+#shell[data-theme="pink"] .chip.danger-btn.armed{color:#fff;background:#d9385a;border-color:#b81f4d}
+#shell[data-theme="pink"] .nowline input,
+#shell[data-theme="pink"] .txt,
+#shell[data-theme="pink"] .num,
+#shell[data-theme="pink"] textarea,
+#shell[data-theme="pink"] select,
+#shell[data-theme="pink"] select.txt,
+#shell[data-theme="pink"] .voicebook select,
+#shell[data-theme="pink"] .relay input{
+  background:#fff;color:var(--text);border:1.5px solid var(--line-2);color-scheme:light;
+}
+#shell[data-theme="pink"] select option,
+#shell[data-theme="pink"] .voicebook select option{background-color:#fff;color:#341526}
+#shell[data-theme="pink"] .eye{background:#fff5fa;border-color:var(--line-2);color:var(--dim)}
+#shell[data-theme="pink"] .nowline{
+  padding:6px 16px 8px;
+  background:linear-gradient(180deg,rgba(255,245,250,0) 0%,rgba(255,245,250,.90) 32%);
+}
+#shell[data-theme="pink"] .begbar{
+  padding:8px 16px 6px;
+  background:linear-gradient(180deg,rgba(255,245,250,0) 0%,rgba(255,245,250,.90) 28%);
+}
+#shell[data-theme="pink"] .powerbar{
+  background:linear-gradient(180deg,rgba(255,255,255,.86),rgba(255,245,250,.97));
+  border-top:1.5px solid var(--line);
+}
+#shell[data-theme="pink"] .power{
+  background:linear-gradient(135deg,var(--hot),var(--hot-2));color:#fff;
+  box-shadow:0 6px 16px var(--hot-a35);
+}
+#shell[data-theme="pink"] .power.stop{
+  background:linear-gradient(135deg,#6b3654,#3c182c);color:#fff;border:0;
+}
+#shell[data-theme="pink"] .ghost{background:#fff;border-color:var(--line-2);border-width:1.5px;color:var(--hot-2)}
+#shell[data-theme="pink"] .dock{
+  background:rgba(255,255,255,.94);border-top:1.5px solid var(--line);
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+#shell[data-theme="pink"] .tab.on{color:var(--hot-2);font-weight:700}
+#shell[data-theme="pink"] .beg{
+  background:linear-gradient(180deg,#fff7ec,#ffedd6);border:1.5px solid #e08d38;
+}
+#shell[data-theme="pink"] .beg b{color:#a04808}
+#shell[data-theme="pink"] .beg i{color:#7f5232}
+#shell[data-theme="pink"] .beg:disabled{
+  opacity:1;background:#fff8f2;border-color:rgba(217,123,34,.42);
+}
+#shell[data-theme="pink"] .beg:disabled b{color:#b0682c}
+#shell[data-theme="pink"] .beg:disabled i{color:#947059}
+#shell[data-theme="pink"] .lockbar{background:rgba(255,244,248,.94);border-color:var(--hot-2)}
+#shell[data-theme="pink"].tgt-user .lockbar{margin:0 0 6px;padding:7px 11px;gap:2px}
+#shell[data-theme="pink"].tgt-user .hero{padding:2px 0 0}
+#shell[data-theme="pink"].tgt-user .th-dev-box{min-height:170px}
+#shell[data-theme="pink"].tgt-user .th-dev-stage{width:162px;height:136px}
+#shell[data-theme="pink"].tgt-user .th-dev-stage::before{width:128px;height:128px}
+#shell[data-theme="pink"].tgt-user .th-dev-svg{width:128px;height:128px}
+#shell[data-theme="pink"].tgt-user .th-dev-svg svg{width:122px;height:122px}
+#shell[data-theme="pink"].tgt-user .wave-wrap{margin:6px 0 2px;height:54px}
+#shell[data-theme="pink"].tgt-user .gate{margin:6px 0 2px}
+#shell[data-theme="pink"] .wearer-bar{background:rgba(255,255,255,.92);border:1.5px solid var(--line)}
+#shell[data-theme="pink"] .wearer-bar.warn{background:#fff8ed;border-color:rgba(217,123,34,.48)}
+#shell[data-theme="pink"] .recl{background:#fff;border-color:var(--line)}
+#shell[data-theme="pink"] .recl .b{background:#fff5fa}
+#shell[data-theme="pink"] .vlog{background:rgba(255,250,253,.96);color:var(--text);border-color:var(--line)}
+#shell[data-theme="pink"] .vlog .lg.ok{color:#147a4f}
+#shell[data-theme="pink"] .vlog .lg.err{color:#c92a49}
+#shell[data-theme="pink"] .danger-note{background:#fff1f3;border-color:rgba(217,56,90,.42);color:#7d1c30}
+#shell[data-theme="pink"] .danger-note b{color:#b81f4d}
+#shell[data-theme="pink"] .msg .bubble{background:rgba(255,255,255,.94);border-color:var(--line);color:var(--text)}
+#shell[data-theme="pink"] .msg.me .bubble{background:rgba(255,230,242,.92);border-color:var(--line-2)}
+#shell[data-theme="pink"] .msg.sys .bubble{background:rgba(255,255,255,.80);color:var(--dim)}
+#shell[data-theme="pink"] .vplay{background:#fff;border-color:var(--line-2);color:var(--dim)}
+#shell[data-theme="pink"] .vplay.on{background:var(--hot-2);border-color:var(--hot-2);color:#fff}
+#shell[data-theme="pink"] .vplay.on .ico{color:#fff}
+#shell[data-theme="pink"] .tag{background:#fff;border-color:var(--line-2);color:var(--hot-2)}
+#shell[data-theme="pink"] .tag.ok{background:#eafaf3;border-color:#1fa66f;color:#147a4f}
+#shell[data-theme="pink"] .sw{background:rgba(229,72,143,.18);border-color:var(--line-2)}
+#shell[data-theme="pink"] .sw i{background:#fff;box-shadow:0 1px 4px rgba(52,21,38,.24)}
+#shell[data-theme="pink"] .mini{background:#fff;border-color:var(--line-2);color:var(--dim)}
+#shell[data-theme="pink"] .relay button{background:linear-gradient(135deg,var(--hot),var(--hot-2));color:#fff}
+#shell[data-theme="pink"] #holder-modal{background:rgba(52,21,38,.45)}
+#shell[data-theme="pink"] .hm-card{background:#fff;border:2px solid var(--line-2);box-shadow:0 18px 48px rgba(176,34,102,.28)}
+#shell[data-theme="pink"] .hm-chip{background:#fff5fa;color:var(--text);border-color:var(--line-2)}
+#shell[data-theme="pink"] .hm-chip.on{background:var(--hot-2);color:#fff;border-color:var(--hot-2)}
+#shell[data-theme="pink"] .hm-primary{background:linear-gradient(135deg,var(--hot),var(--hot-2));color:#fff;border:0}
+#shell[data-theme="pink"] .hm-sec{background:#fff5fa;color:var(--dim);border-color:var(--line)}
+#shell[data-theme="pink"] .tst{background:rgba(52,21,38,.94);color:#fff;border-color:rgba(255,156,204,.55);box-shadow:0 8px 24px rgba(176,34,102,.32)}
+#shell[data-theme="pink"] .theme-pop{
+  background:rgba(255,255,255,.97);border:1.5px solid var(--line-2);
+  box-shadow:0 12px 32px rgba(176,34,102,.24);
+}
+#shell[data-theme="pink"] .tp-item:hover{background:#fff3f9}
+#shell[data-theme="pink"] .tp-item.on{background:var(--h-soft,#ffe6f2);border-color:var(--line-2)}
+#shell[data-theme="pink"] .tp-group.on{background:var(--h-soft,#ffe6f2);border-color:var(--line-2)}
+#shell[data-theme="pink"] .tp-group .tp-item:hover,
+#shell[data-theme="pink"] .tp-group .tp-item.on{background:transparent;border-color:transparent}
+#shell[data-theme="pink"] .tp-mode-row{background:rgba(229,72,143,.10);border-color:var(--line)}
+#shell[data-theme="pink"] .tp-seg{color:var(--dim)}
+#shell[data-theme="pink"] .tp-seg.on{
+  background:#fff;color:var(--hot-2);
+  box-shadow:0 2px 8px rgba(229,72,143,.18);
+}
 </style>
 </head>
 <body>
 <div id="shell">
   <div class="th-manga-lines" id="th-manga-lines" aria-hidden="true"></div>
-  <div class="th-vignette" id="th-vignette" aria-hidden="true"></div>
-  <canvas class="th-glass" id="th-glass" aria-hidden="true"></canvas>
   <div class="th-sfx-layer" id="th-sfx-layer" aria-hidden="true"></div>
 
   <header class="bar">
@@ -1153,6 +1475,7 @@ textarea{
       <span class="ver" id="brand-ver"></span>
     </div>
     <div class="conn" id="conn"><span class="dot" id="dot"></span><span id="conn-txt">待机</span></div>
+    <button class="bar-btn bar-th" id="btn-theme" type="button" title="切换界面主题" aria-label="切换界面主题" aria-haspopup="true" aria-expanded="false"><svg viewBox="0 0 20 20" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><circle cx="10" cy="10" r="7.5" stroke="currentColor" stroke-width="1.6"/><circle cx="7.4" cy="8.2" r="1.4" fill="currentColor"/><circle cx="12.6" cy="8.2" r="1.4" fill="currentColor"/><circle cx="10" cy="12.5" r="1.5" fill="currentColor"/></svg></button>
     <button class="bar-btn" id="btn-size" type="button" aria-label="切换全屏/悬浮">⤢</button>
   </header>
 
@@ -1174,12 +1497,6 @@ textarea{
 
   <!-- ============ 设备页 ============ -->
   <main class="stage" id="v-device">
-    <div class="themebar" id="theme-bar" role="tablist" aria-label="界面主题">
-      <button type="button" class="tbtn on" data-th="minimal">简约</button>
-      <button type="button" class="tbtn" data-th="hud">失控HUD</button>
-      <button type="button" class="tbtn" data-th="sfx">拟声词</button>
-      <button type="button" class="tbtn" data-th="device">微震台</button>
-    </div>
     <div class="wearer-bar" id="wearer-bar" hidden>
       <span class="wb-txt" id="wearer-txt"></span>
       <button class="wb-act" id="btn-wearer" type="button">换人</button>
@@ -1191,13 +1508,6 @@ textarea{
 
     <section class="hero" id="hero-box">
       <div class="ring off" id="ring">
-        <canvas class="th-aura" id="th-aura" aria-hidden="true"></canvas>
-        <svg class="th-sil" id="th-sil" viewBox="0 0 200 200" aria-hidden="true">
-          <defs><linearGradient id="thSilG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#f3c9a4" stop-opacity="0"/><stop offset="35%" stop-color="#ff8ab4" stop-opacity=".75"/><stop offset="70%" stop-color="#e84378" stop-opacity=".95"/><stop offset="100%" stop-color="#f3c9a4" stop-opacity="0"/></linearGradient></defs>
-          <path d="M74 28 C66 56, 78 78, 72 100 C62 126, 46 146, 56 176" fill="none" stroke="url(#thSilG)" stroke-width="2.2" stroke-linecap="round"/>
-          <path d="M126 28 C134 56, 122 78, 128 100 C138 126, 154 146, 144 176" fill="none" stroke="url(#thSilG)" stroke-width="2.2" stroke-linecap="round"/>
-          <ellipse cx="100" cy="128" rx="22" ry="11" fill="rgba(235,68,118,.22)"/>
-        </svg>
         <svg viewBox="0 0 120 120" aria-hidden="true">
           <defs>
             <linearGradient id="gr" x1="0" y1="0" x2="1" y2="1">
@@ -1238,16 +1548,6 @@ textarea{
         </div>
       </div>
     </section>
-
-    <div class="th-hud-strip" id="th-hud-strip">
-      <div class="th-whisper" id="th-whisper">「待机中 · 轻触圆环即可开始」</div>
-      <div class="th-bio">
-        <span><em>♥</em>心率<b id="th-hr">72</b></span>
-        <span><em>🔥</em>潮红<b id="th-flush">18%</b></span>
-        <span><em>💧</em>湿润<b id="th-wet">16%</b></span>
-        <span><em>✦</em>敏感<b id="th-sens">×1.0</b></span>
-      </div>
-    </div>
 
     <div class="th-sfx-strip" id="th-sfx-strip">
       <div class="th-erow"><span class="el">理智残量</span><div class="et"><div class="ef san" id="th-san" style="width:100%"></div></div><span class="ev" id="th-san-v">100%</span></div>
@@ -1896,6 +2196,19 @@ textarea{
     <button class="tab" data-go="config"><b>⚙</b>设置</button>
   </nav>
 
+  <div class="theme-pop" id="theme-pop" hidden role="menu" aria-label="选择界面主题">
+    <div class="tp-hd">界面主题</div>
+    <div class="tp-group on" id="tp-vib-group">
+      <button type="button" class="tp-item on" role="menuitemradio" aria-checked="true" data-th="pink"><i class="tp-dot d-pink" id="tp-vib-dot"></i><span class="tp-txt"><b>奶白微震</b><small>默认 · 6 种真机发烫微颤</small></span><span class="tp-chk">✓</span></button>
+      <div class="tp-mode-row" role="group" aria-label="奶白微震日夜模式">
+        <button type="button" class="tp-seg on" data-th="pink">☀ 奶白</button>
+        <button type="button" class="tp-seg" data-th="device">☾ 黑夜</button>
+      </div>
+    </div>
+    <button type="button" class="tp-item" role="menuitemradio" aria-checked="false" data-th="sfx"><i class="tp-dot d-sfx"></i><span class="tp-txt"><b>拟声词</b><small>搏动水晶心 · 日系贴图</small></span><span class="tp-chk">✓</span></button>
+    <button type="button" class="tp-item" role="menuitemradio" aria-checked="false" data-th="minimal"><i class="tp-dot d-min"></i><span class="tp-txt"><b>简约</b><small>梅紫哑光经典仪表</small></span><span class="tp-chk">✓</span></button>
+  </div>
+
   <div id="holder-modal" hidden role="dialog" aria-modal="true" aria-labelledby="hm-title">
     <div class="hm-card">
       <div class="hm-title" id="hm-title">这台装置戴在谁身上？</div>
@@ -1923,8 +2236,8 @@ textarea{
   'use strict';
 
   /* 版本号：改动时改这里，构建脚本会把它写进脚本版与角色卡，并做版本备份 */
-  var VERSION = '2.1.0';
-  var BUILD_DATE = '2026-12-03';
+  var VERSION = '2.2.0';
+  var BUILD_DATE = '2026-12-04';
 
   /* ── 作用对象切到「自己」（装置戴在玩家身上）时替换的三条 ──
      其余条目统一用 {{char}} 宏，不需要为方向重写一遍。
@@ -2790,7 +3103,7 @@ textarea{
     ttsNoModelHdr: false,        // 中转不吃 model 头时打开
     ttsExtraHdrs: '',            // 额外请求头（JSON 字符串）
     ttsLatency: 'low',           // low / balanced / normal
-    uiTheme: 'minimal'           // 四主题：minimal（简约）/ hud（失控HUD）/ sfx（拟声词）/ device（微震台）
+    uiTheme: 'pink'              // 主题：pink（奶白微震·默认）/ device（奶白微震·黑夜模式）/ sfx（拟声词）/ minimal（简约）
   };
   var LAST_REACT = 0;
   var PEND_KIND = null, PEND_TIMER = 0;
@@ -4608,15 +4921,15 @@ textarea{
     clamp: '<svg viewBox="0 0 120 120"><defs><linearGradient id="tdB" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9b3d9d"/><stop offset="1" stop-color="#4e1258"/></linearGradient><linearGradient id="tdH" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6ca8"/><stop offset="1" stop-color="#c41e66"/></linearGradient><linearGradient id="tdG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2e0c4"/><stop offset="1" stop-color="#a88a66"/></linearGradient></defs><path d="M30 42 C30 86,90 86,90 42" fill="none" stroke="url(#tdG)" stroke-width="2.6" stroke-dasharray="4 3"/><rect x="20" y="24" width="20" height="32" rx="9" fill="url(#tdB)"/><rect class="hot-coat" x="20" y="24" width="20" height="32" rx="9" fill="url(#tdH)" opacity="0"/><rect x="80" y="24" width="20" height="32" rx="9" fill="url(#tdB)"/><rect class="hot-coat" x="80" y="24" width="20" height="32" rx="9" fill="url(#tdH)" opacity="0"/><circle cx="30" cy="40" r="4" fill="url(#tdG)"/><circle cx="90" cy="40" r="4" fill="url(#tdG)"/></svg>',
     ring: '<svg viewBox="0 0 120 120"><defs><linearGradient id="tdB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9b3d9d"/><stop offset="1" stop-color="#4e1258"/></linearGradient><linearGradient id="tdH" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff6ca8"/><stop offset="1" stop-color="#c41e66"/></linearGradient><linearGradient id="tdG" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f2e0c4"/><stop offset="1" stop-color="#a88a66"/></linearGradient></defs><circle cx="60" cy="68" r="34" fill="none" stroke="url(#tdB)" stroke-width="14"/><circle class="hot-coat" cx="60" cy="68" r="34" fill="none" stroke="url(#tdH)" stroke-width="14" opacity="0"/><rect x="44" y="18" width="32" height="22" rx="11" fill="url(#tdB)" stroke="url(#tdG)" stroke-width="2"/><rect class="hot-coat" x="44" y="18" width="32" height="22" rx="11" fill="url(#tdH)" opacity="0"/><circle class="led" cx="60" cy="29" r="3" fill="#ffe4ef"/></svg>'
   };
-  var TH_WHISPERS = {
-    char: ['「嗯……别突然开这个……」', '「呼……耳根好烫，你故意的吧…」', '「唔…别调那么重…站不稳了…」', '「嗯……不行了，腿在抖…慢一点…」', '「啊——呜…要去了…停不下来…」'],
-    user: ['「才刚贴上，抖什么？」', '「呼吸乱了哦，再忍忍？」', '「不准夹腿，给我好好受着。」', '「这就撑不住了？求我呀。」', '「坏孩子，全流出来给我看。」']
-  };
   var TH_FX = {
-    rubHeat: 0, pressed: false, peakFx: 0, lastRipple: 0, lastSfx: 0, lastDevWave: 0, lastRubSfx: 0,
-    devDrawn: '', ripples: [], trail: [], glassDrops: [], floatHearts: [], devWaves: [],
+    rubHeat: 0, pressed: false, peakFx: 0, lastSfx: 0, lastDevWave: 0, lastRubSfx: 0, lastFxTs: 0,
+    devDrawn: '', floatHearts: [], devWaves: [],
     cvs: {}
   };
+  var TH_NAMES = { pink: '奶白微震', device: '奶白微震 · 黑夜', sfx: '拟声词', minimal: '简约' };
+  function thFxActive() {
+    return TH_FX.devWaves.length > 0 || TH_FX.peakFx > 0.01 || TH_FX.rubHeat > 0.015 || TH_FX.floatHearts.length > 0 || ringPulse > 0.01;
+  }
 
   function thSizeCv(id) {
     var cv = $(id);
@@ -4634,9 +4947,24 @@ textarea{
     var box = $('#th-dev-svg');
     if (!box) return;
     var k = TH_DEV_SVGS[S.dev] ? S.dev : 'patch';
-    if (TH_FX.devDrawn !== k) {
-      TH_FX.devDrawn = k;
-      box.innerHTML = TH_DEV_SVGS[k];
+    var isPink = (S.uiTheme === 'pink');
+    var isUser = (S.target === 'user');
+    var sig = k + '|' + (isPink ? (isUser ? 'pu' : 'pc') : 'd');
+    if (TH_FX.devDrawn !== sig) {
+      TH_FX.devDrawn = sig;
+      var svg = TH_DEV_SVGS[k];
+      if (isPink) {
+        // 粉白主题：切换为樱粉/魅红哑光硅胶 + 珍珠玫瑰金装饰环
+        svg = svg
+          .replace(/#9b3d9d/gi, isUser ? '#f4729a' : '#ffa0cc')
+          .replace(/#(53135e|4e1258)/gi, isUser ? '#b81f4d' : '#e5488f')
+          .replace(/#ff6ca8/gi, isUser ? '#e82a60' : '#ff3d8d')
+          .replace(/#c41e66/gi, isUser ? '#8f0d36' : '#c01862')
+          .replace(/#f2e0c4/gi, '#fff2eb')
+          .replace(/#a88a66/gi, '#e0a298')
+          .replace(/#240728/gi, isUser ? '#6a122e' : '#8e1f56');
+      }
+      box.innerHTML = svg;
     }
   }
   function thSpawnSfx(poolKey, xp, yp, sz) {
@@ -4671,39 +4999,58 @@ textarea{
       void sh.offsetWidth;
       sh.classList.add('th-peak-flash');
     }
-    TH_FX.ripples.push({ r: 30, a: 0.95 }, { r: 58, a: 0.78 });
     TH_FX.devWaves.push({ r: 22, a: 0.95 }, { r: 50, a: 0.78 });
+    wakeLoop();
     if (S.uiTheme === 'sfx') {
       thSpawnSfx('peak', 20, 22, 86);
       setTimeout(function () { thSpawnSfx('peak', 80, 28, 92); }, 160);
       setTimeout(function () { thSpawnSfx('peak', 50, 44, 98); }, 320);
     }
   }
+  function closeThemePop() {
+    var pop = $('#theme-pop'), btn = $('#btn-theme');
+    if (pop) pop.hidden = true;
+    if (btn) { btn.classList.remove('on'); btn.setAttribute('aria-expanded', 'false'); }
+  }
   function applyUiTheme(th, saveIt) {
-    if (['minimal', 'hud', 'sfx', 'device'].indexOf(th) < 0) th = 'minimal';
+    if (th === 'hypno' || th === 'hud') th = 'pink';
+    if (['pink', 'device', 'sfx', 'minimal'].indexOf(th) < 0) th = 'pink';
     S.uiTheme = th;
     var sh = $('#shell');
-    if (sh) {
-      sh.dataset.theme = th;
-      sh.classList.remove('th-defocus');
+    if (sh) sh.dataset.theme = th;
+    var isVib = (th === 'pink' || th === 'device');
+    var grp = $('#tp-vib-group');
+    if (grp) grp.classList.toggle('on', isVib);
+    var vdot = $('#tp-vib-dot');
+    if (vdot) {
+      vdot.classList.toggle('d-pink', th !== 'device');
+      vdot.classList.toggle('d-dev', th === 'device');
     }
-    var bar = $('#theme-bar');
-    if (bar) {
-      var bs = bar.querySelectorAll('.tbtn');
-      for (var i = 0; i < bs.length; i++) bs[i].classList.toggle('on', bs[i].dataset.th === th);
+    var pop = $('#theme-pop');
+    if (pop) {
+      var bs = pop.querySelectorAll('.tp-item');
+      for (var i = 0; i < bs.length; i++) {
+        var isCur = bs[i].dataset.th === 'pink' ? isVib : (bs[i].dataset.th === th);
+        bs[i].classList.toggle('on', isCur);
+        bs[i].setAttribute('aria-checked', isCur ? 'true' : 'false');
+      }
+      var segs = pop.querySelectorAll('.tp-seg');
+      for (var j = 0; j < segs.length; j++) {
+        segs[j].classList.toggle('on', segs[j].dataset.th === th);
+      }
     }
+    var tBtn = $('#btn-theme');
+    if (tBtn) tBtn.title = '切换界面主题（当前：' + (TH_NAMES[th] || th) + '）';
     var layer = $('#th-sfx-layer');
     if (layer && th !== 'sfx') layer.innerHTML = '';
-    if (th !== 'hud') {
-      var vg = $('#th-vignette'); if (vg) vg.style.opacity = '0';
-      if (TH_FX.cvs.glass && TH_FX.cvs.glass.ctx) TH_FX.cvs.glass.ctx.clearRect(0, 0, TH_FX.cvs.glass.w, TH_FX.cvs.glass.h);
-    }
     if (th !== 'sfx') {
       var ml = $('#th-manga-lines'); if (ml) ml.style.opacity = '0';
     }
+    TH_FX.devWaves.length = 0;
     thSyncDevSvg();
     setTimeout(function () {
       fitCanvas();
+      if (isVib) renderThemeFx();
       if (th === 'sfx' && S.on) { thSpawnSfx('mid', 18, 26, 68); thSpawnSfx('high', 82, 32, 74); }
     }, 30);
     if (saveIt) persistGlobal();
@@ -4718,18 +5065,22 @@ textarea{
     ctx.closePath();
   }
   function renderThemeFx() {
-    var th = S.uiTheme || 'minimal';
-    var ts = Date.now(), t = ts / 1000;
+    var th = S.uiTheme || 'pink';
+    var ts = performance.now(), t = ts / 1000;
+    var fxDt = TH_FX.lastFxTs ? clamp((ts - TH_FX.lastFxTs) / 1000, 0.004, 0.06) : 0.016;
+    TH_FX.lastFxTs = ts;
     var aro01 = clamp(S.aro / 100, 0, 1);
     var env = S.on ? clamp(S.env + TH_FX.rubHeat * 0.24 + TH_FX.peakFx * 0.30, 0.05, 1) : (TH_FX.rubHeat * 0.25);
     var f = hz();
-    TH_FX.rubHeat *= 0.955;
-    if (TH_FX.peakFx > 0) TH_FX.peakFx = Math.max(0, TH_FX.peakFx - 0.018);
+    TH_FX.rubHeat *= Math.pow(0.92, fxDt * 60);
+    if (TH_FX.rubHeat < 0.008) TH_FX.rubHeat = 0;
+    if (TH_FX.peakFx > 0) TH_FX.peakFx = Math.max(0, TH_FX.peakFx - fxDt * 1.15);
 
     var wt = $('#wave-tag');
     if (wt) {
       if (th === 'minimal') wt.textContent = 'waveform';
       else if (th === 'sfx') wt.textContent = S.on ? ('♥ ' + modeById(S.mode).name + '糖浆波') : '♥ 待机';
+      else if (th === 'pink') wt.textContent = S.on ? (modeById(S.mode).name + '微颤波') : '待机静息';
       else wt.textContent = S.on ? (modeById(S.mode).name + '律动') : '待机静息';
     }
     if (th === 'minimal') {
@@ -4737,86 +5088,8 @@ textarea{
       return;
     }
 
-    var sh = $('#shell');
     var userT = (S.target === 'user');
-    if (th === 'hud') {
-      var vg = $('#th-vignette');
-      if (vg) vg.style.opacity = S.on ? clamp(0.14 + aro01 * 0.82 + TH_FX.rubHeat * 0.32 + TH_FX.peakFx * 0.35, 0, 1).toFixed(3) : '0';
-      if (sh) sh.classList.toggle('th-defocus', S.on && (TH_FX.peakFx > 0.35 || (aro01 > 0.88 && env > 0.82)));
-      var trem = (S.on && (aro01 > 0.50 || TH_FX.rubHeat > 0.08 || TH_FX.peakFx > 0.1))
-        ? (Math.sin(t * 62) * ((aro01 - 0.38) * 2.8 + TH_FX.rubHeat * 2.2 + TH_FX.peakFx * 3.0)) : 0;
-      big.style.transform = trem ? ('translate(' + trem.toFixed(2) + 'px,' + (Math.cos(t * 48) * Math.abs(trem) * 0.45).toFixed(2) + 'px)') : '';
-
-      var sil = $('#th-sil');
-      if (sil) {
-        sil.style.opacity = S.on ? (0.15 + aro01 * 0.38 + env * 0.24 + TH_FX.rubHeat * 0.2).toFixed(3) : '0.08';
-        sil.style.transform = 'scale(' + (0.96 + env * 0.08 + TH_FX.peakFx * 0.05).toFixed(3) + ')';
-      }
-      var wEl = $('#th-whisper');
-      if (wEl) {
-        if (!S.on) wEl.textContent = '「待机中 · 启动或在圆环内轻触」';
-        else if (TH_FX.peakFx > 0.25) wEl.textContent = userT ? '「乖，颤成这样才好看……」' : '「啊——不行、脑子一片空白……」';
-        else if (TH_FX.rubHeat > 0.16) wEl.textContent = userT ? '「自己蹭这么急？真不乖。」' : '「嗯哈…别、别一直蹭那里…」';
-        else wEl.textContent = (userT ? TH_WHISPERS.user : TH_WHISPERS.char)[clamp(S.stage - 1, 0, 4)];
-      }
-      var hrEl = $('#th-hr'), flEl = $('#th-flush'), weEl = $('#th-wet'), seEl = $('#th-sens');
-      if (hrEl) hrEl.textContent = S.on ? String(Math.round(76 + aro01 * 62 + env * 16 + TH_FX.rubHeat * 10)) : '72';
-      if (flEl) flEl.textContent = (S.on ? Math.min(99, Math.round(22 + aro01 * 72 + TH_FX.rubHeat * 10)) : 18) + '%';
-      if (weEl) weEl.textContent = (S.on ? Math.min(99, Math.round(20 + aro01 * 76 + env * 6)) : 16) + '%';
-      if (seEl) seEl.textContent = '×' + (S.on ? (1.0 + aro01 * 1.4 + TH_FX.peakFx * 0.6) : 1.0).toFixed(1);
-
-      // 晕光 + 指尖热印 + 涟漪
-      var ac = TH_FX.cvs.aura;
-      if (ac && ac.w) {
-        ac.ctx.clearRect(0, 0, ac.w, ac.h);
-        var cx = ac.w / 2, cy = ac.h / 2;
-        if (S.on || TH_FX.rubHeat > 0.05) {
-          var rHot = userT ? [236, 62, 102] : [Math.round(216 + 34 * aro01), Math.round(72 - 14 * aro01), Math.round(142 - 22 * aro01)];
-          var baseR = Math.min(ac.w, ac.h) * 0.38 + env * 22 + TH_FX.rubHeat * 14;
-          var alpha = 0.34 + env * 0.24 + aro01 * 0.16;
-          var g = ac.ctx.createRadialGradient(cx, cy, 6, cx, cy, baseR);
-          g.addColorStop(0, 'rgba(' + rHot[0] + ',' + rHot[1] + ',' + rHot[2] + ',' + clamp(alpha, 0, 0.78).toFixed(3) + ')');
-          g.addColorStop(0.55, 'rgba(' + rHot[0] + ',' + rHot[1] + ',' + rHot[2] + ',' + (alpha * 0.34).toFixed(3) + ')');
-          g.addColorStop(1, 'rgba(0,0,0,0)');
-          ac.ctx.fillStyle = g; ac.ctx.beginPath(); ac.ctx.arc(cx, cy, baseR, 0, Math.PI * 2); ac.ctx.fill();
-        }
-        if (S.on && env > 0.68 && ts - TH_FX.lastRipple > 840) {
-          TH_FX.lastRipple = ts;
-          TH_FX.ripples.push({ r: 44, a: 0.48 + aro01 * 0.28 });
-        }
-        for (var ti = TH_FX.trail.length - 1; ti >= 0; ti--) {
-          var pt = TH_FX.trail[ti]; pt.a *= 0.92; pt.r *= 1.015;
-          if (pt.a < 0.02) { TH_FX.trail.splice(ti, 1); continue; }
-          var tg = ac.ctx.createRadialGradient(pt.x, pt.y, 1, pt.x, pt.y, pt.r);
-          tg.addColorStop(0, 'rgba(255,214,228,' + (pt.a * 0.8).toFixed(3) + ')');
-          tg.addColorStop(1, 'rgba(0,0,0,0)');
-          ac.ctx.fillStyle = tg; ac.ctx.beginPath(); ac.ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ac.ctx.fill();
-        }
-        for (var ri = TH_FX.ripples.length - 1; ri >= 0; ri--) {
-          var rp = TH_FX.ripples[ri]; rp.r += 1.3; rp.a *= 0.962;
-          if (rp.a < 0.02 || rp.r > ac.w * 0.48) { TH_FX.ripples.splice(ri, 1); continue; }
-          ac.ctx.strokeStyle = 'rgba(240,84,132,' + rp.a.toFixed(3) + ')';
-          ac.ctx.lineWidth = 1.6; ac.ctx.beginPath(); ac.ctx.arc(rp.cx || cx, rp.cy || cy, rp.r, 0, Math.PI * 2); ac.ctx.stroke();
-        }
-      }
-      // 暖雾挂壁水珠
-      var gc = TH_FX.cvs.glass;
-      if (gc && gc.w) {
-        gc.ctx.clearRect(0, 0, gc.w, gc.h);
-        if (S.on && aro01 > 0.48 && Math.random() < (0.02 + (aro01 - 0.48) * 0.08) && TH_FX.glassDrops.length < 14) {
-          var sx = Math.random() < 0.5 ? (12 + Math.random() * 68) : (gc.w - 80 + Math.random() * 68);
-          TH_FX.glassDrops.push({ x: sx, y: 70 + Math.random() * 220, vy: 0.16 + Math.random() * 0.3, r: 1.6 + Math.random() * 1.9, a: 0.55 + aro01 * 0.25 });
-        }
-        for (var gi = TH_FX.glassDrops.length - 1; gi >= 0; gi--) {
-          var gd = TH_FX.glassDrops[gi]; gd.y += gd.vy; gd.vy += 0.004; gd.a *= 0.992;
-          if (gd.a < 0.03 || gd.y > gc.h - 24) { TH_FX.glassDrops.splice(gi, 1); continue; }
-          var dg = gc.ctx.createRadialGradient(gd.x - gd.r * 0.2, gd.y - gd.r * 0.2, 0.2, gd.x, gd.y, gd.r * 1.5);
-          dg.addColorStop(0, 'rgba(255,244,248,' + gd.a.toFixed(3) + ')');
-          dg.addColorStop(1, 'rgba(224,64,112,0)');
-          gc.ctx.fillStyle = dg; gc.ctx.beginPath(); gc.ctx.ellipse(gd.x, gd.y, gd.r * 0.9, gd.r * 1.45, 0, 0, Math.PI * 2); gc.ctx.fill();
-        }
-      }
-    } else if (th === 'sfx') {
+    if (th === 'sfx') {
       var ml = $('#th-manga-lines');
       if (ml) ml.style.opacity = S.on ? clamp((aro01 - 0.18) * 0.92 + TH_FX.peakFx * 0.55, 0.1, 0.9).toFixed(3) : '0.06';
       var hc = TH_FX.cvs.heart;
@@ -4847,11 +5120,13 @@ textarea{
       if (sVal) sVal.textContent = san + '%';
       if (pBar) pBar.style.width = ple + '%';
       if (pVal) pVal.textContent = ple >= 96 ? 'MAX!' : (ple + '%');
-      if (S.on && ts - TH_FX.lastSfx > (1750 - aro01 * 900)) {
-        TH_FX.lastSfx = ts;
+      var nowWall = Date.now();
+      if (S.on && nowWall - TH_FX.lastSfx > (1750 - aro01 * 900)) {
+        TH_FX.lastSfx = nowWall;
         thSpawnSfx(aro01 < 0.35 ? 'low' : (aro01 < 0.75 ? 'mid' : 'high'));
       }
-    } else if (th === 'device') {
+    } else if (th === 'device' || th === 'pink') {
+      var isPinkDev = (th === 'pink');
       thSyncDevSvg();
       var dc = TH_FX.cvs.dev;
       if (dc && dc.w) {
@@ -4861,11 +5136,17 @@ textarea{
           TH_FX.lastDevWave = ts;
           TH_FX.devWaves.push({ r: 24, a: 0.52 + env * 0.34 });
         }
+        var wRgb = isPinkDev
+          ? (userT ? '184,31,77' : '229,72,143')
+          : (userT ? '240,86,120' : '255,104,168');
+        var stepR = (148 + env * 82) * fxDt;
+        var fadeA = Math.pow(0.02, fxDt);
         for (var di = TH_FX.devWaves.length - 1; di >= 0; di--) {
-          var dw = TH_FX.devWaves[di]; dw.r += 1.6 + env * 1.3; dw.a *= 0.95;
+          var dw = TH_FX.devWaves[di]; dw.r += stepR; dw.a *= fadeA;
           if (dw.a < 0.02 || dw.r > dc.w * 0.48) { TH_FX.devWaves.splice(di, 1); continue; }
-          dc.ctx.strokeStyle = 'rgba(' + (userT ? '240,86,120' : '255,104,168') + ',' + dw.a.toFixed(3) + ')';
-          dc.ctx.lineWidth = 1.9; dc.ctx.beginPath(); dc.ctx.arc(dcx, dcy, dw.r, 0, Math.PI * 2); dc.ctx.stroke();
+          dc.ctx.strokeStyle = 'rgba(' + wRgb + ',' + dw.a.toFixed(3) + ')';
+          dc.ctx.lineWidth = isPinkDev ? 2.1 : 1.9;
+          dc.ctx.beginPath(); dc.ctx.arc(dcx, dcy, dw.r, 0, Math.PI * 2); dc.ctx.stroke();
         }
       }
       var wrap = $('#th-dev-svg');
@@ -4876,6 +5157,8 @@ textarea{
           var vy = Math.cos(t * (22 + f * 2.6)) * vib * 0.7;
           var vr = Math.sin(t * (16 + f * 1.8)) * vib * 0.5;
           wrap.style.transform = 'translate(' + vx.toFixed(2) + 'px,' + vy.toFixed(2) + 'px) rotate(' + vr.toFixed(2) + 'deg) scale(' + (1 + env * 0.05).toFixed(3) + ')';
+        } else if (TH_FX.rubHeat > 0.02) {
+          wrap.style.transform = 'scale(' + (1 + TH_FX.rubHeat * 0.035).toFixed(3) + ')';
         } else {
           wrap.style.transform = '';
         }
@@ -4895,8 +5178,6 @@ textarea{
     waveCv.width = Math.max(10, Math.round(r.width * dpr));
     waveCv.height = Math.max(10, Math.round(r.height * dpr));
     wctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    TH_FX.cvs.aura = thSizeCv('#th-aura');
-    TH_FX.cvs.glass = thSizeCv('#th-glass');
     TH_FX.cvs.heart = thSizeCv('#th-heart-cv');
     TH_FX.cvs.dev = thSizeCv('#th-dev-cv');
   }
@@ -4937,9 +5218,11 @@ textarea{
       return;
     }
 
-    // 非简约主题：平滑贝塞尔流体丝缎液波 + 波峰光珠（拟声词主题附飘升粉红小爱心）
-    var isSfx = (th === 'sfx');
-    var rgb = isSfx ? '255,84,162' : (S.target === 'user' ? '236,74,108' : '236,78,136');
+    // 非简约主题：平滑贝塞尔流体丝缎液波 + 波峰光珠（拟声词附飘升爱心；粉白微震适配白底糖果粉波）
+    var isSfx = (th === 'sfx'), isPink = (th === 'pink');
+    var rgb = isPink
+      ? (S.target === 'user' ? '184,31,77' : '229,72,143')
+      : (isSfx ? '255,84,162' : (S.target === 'user' ? '236,74,108' : '236,78,136'));
     function traceSmooth(mul, yOff) {
       wctx.beginPath();
       var px0 = x0, py0 = h - 8 - hist[0] * mul * (h - 20) + yOff;
@@ -4954,28 +5237,32 @@ textarea{
     traceSmooth(1, 0);
     wctx.lineTo(w, h); wctx.lineTo(Math.max(x0, 0), h); wctx.closePath();
     var fg = wctx.createLinearGradient(0, 8, 0, h);
-    fg.addColorStop(0, 'rgba(' + rgb + ',' + (S.on ? (isSfx ? '.52' : '.42') : '.12') + ')');
+    fg.addColorStop(0, 'rgba(' + rgb + ',' + (S.on ? (isPink ? '.34' : (isSfx ? '.52' : '.42')) : '.12') + ')');
     fg.addColorStop(1, 'rgba(' + rgb + ',0)');
     wctx.fillStyle = fg; wctx.fill();
     traceSmooth(0.72, -3);
-    wctx.strokeStyle = 'rgba(' + rgb + ',' + (S.on ? '.48' : '.16') + ')';
+    wctx.strokeStyle = 'rgba(' + rgb + ',' + (S.on ? (isPink ? '.36' : '.48') : '.18') + ')';
     wctx.lineWidth = isSfx ? 2.6 : 2.1; wctx.stroke();
-    if (!isSfx) {
+    if (!isSfx && !isPink) {
       traceSmooth(0.46, -5);
       wctx.strokeStyle = 'rgba(' + CYAN_RGB + ',.38)';
       wctx.lineWidth = 1; wctx.stroke();
     }
     traceSmooth(1, 0);
     wctx.save();
-    wctx.shadowColor = 'rgba(' + rgb + ',' + (S.on ? '.9' : '.2') + ')';
-    wctx.shadowBlur = S.on ? 10 : 0;
-    wctx.strokeStyle = S.on ? (isSfx ? '#fff0f8' : 'rgba(255,216,230,.96)') : 'rgba(232,214,236,.22)';
-    wctx.lineWidth = isSfx ? 2.5 : 2.1; wctx.stroke();
+    wctx.shadowColor = 'rgba(' + rgb + ',' + (S.on ? (isPink ? '.38' : '.9') : '.15') + ')';
+    wctx.shadowBlur = S.on ? (isPink ? 6 : 10) : 0;
+    wctx.strokeStyle = S.on
+      ? (isPink ? ('rgb(' + rgb + ')') : (isSfx ? '#fff0f8' : 'rgba(255,216,230,.96)'))
+      : (isPink ? 'rgba(' + rgb + ',.28)' : 'rgba(232,214,236,.22)');
+    wctx.lineWidth = isSfx ? 2.5 : (isPink ? 2.4 : 2.1); wctx.stroke();
     wctx.restore();
     if (S.on && !isSfx) {
       var lx = w - 10, ly = h - 8 - hist[n - 1] * (h - 20);
       var pg = wctx.createRadialGradient(lx, ly, 0.5, lx, ly, 10);
-      pg.addColorStop(0, '#fff7f2'); pg.addColorStop(0.4, 'rgba(' + rgb + ',.8)'); pg.addColorStop(1, 'rgba(0,0,0,0)');
+      pg.addColorStop(0, isPink ? ('rgb(' + rgb + ')') : '#fff7f2');
+      pg.addColorStop(0.45, 'rgba(' + rgb + ',.75)');
+      pg.addColorStop(1, 'rgba(0,0,0,0)');
       wctx.fillStyle = pg; wctx.beginPath(); wctx.arc(lx, ly, 10, 0, Math.PI * 2); wctx.fill();
     }
     if (S.on && isSfx) {
@@ -5138,7 +5425,10 @@ textarea{
 
   function paint() {
     var now = performance.now();
-    if (now - lastDraw < 32) return;
+    if (now - lastDraw < 32) {
+      if (S.on || thFxActive()) renderThemeFx();
+      return;
+    }
     lastDraw = now;
     hist.push(S.on ? S.env : 0);
     if (hist.length > HIST_MAX) hist.shift();
@@ -5159,17 +5449,19 @@ textarea{
     }
   }
 
-  // 省电：装置关着时物理层只会把 env 归零，没必要 60 帧地画。
-  // rAF 只在装置运行时跑；停下后由下面那个心跳以 ~4Hz 兜底，启动时再把 rAF 拉起来。
-  // （这四处是从仓库产物的 v1.10.3 回移过来的，改动者是 fannnnnnn5822。）
+  // 省电：装置关着且无瞬态点击涟漪时，物理层只会把 env 归零，没必要 60 帧地画。
+  // rAF 在装置运行或点击涟漪扩散期间保持满帧，动画播完自动回落到 ~4Hz 心跳。
   var lastIdle = 0;
   function loop(ts) {
-    raf = S.on ? requestAnimationFrame(loop) : 0;
+    raf = (S.on || thFxActive()) ? requestAnimationFrame(loop) : 0;
     step();
   }
-  function wakeLoop() { if (!raf) raf = requestAnimationFrame(loop); }
+  function wakeLoop() {
+    TH_FX.lastFxTs = 0;
+    if (!raf) raf = requestAnimationFrame(loop);
+  }
   function heartbeat() {
-    if (S.on) { if (!raf) wakeLoop(); step(); return; }
+    if (S.on || thFxActive()) { if (!raf) wakeLoop(); step(); return; }
     var now = performance.now();
     if (now - lastIdle < 250) return;
     lastIdle = now;
@@ -9945,7 +10237,8 @@ textarea{
       }
       S.voiceBook = bk;
     }
-    if (['minimal', 'hud', 'sfx', 'device'].indexOf(g.toy_out_uitheme) >= 0) S.uiTheme = g.toy_out_uitheme;
+    if (g.toy_out_uitheme === 'hypno' || g.toy_out_uitheme === 'hud') S.uiTheme = 'pink';
+    else if (['pink', 'device', 'sfx', 'minimal'].indexOf(g.toy_out_uitheme) >= 0) S.uiTheme = g.toy_out_uitheme;
     if (typeof g.toy_out_vol === 'number') S.voiceVol = clamp(g.toy_out_vol, 0, 100);
     if (typeof g.toy_out_auto === 'boolean') S.voiceAuto = g.toy_out_auto;
     /* 预热：只有用户亲手改过（toy_out_warmset）才沿用存档值。
@@ -10126,16 +10419,36 @@ textarea{
     // 全屏 / 窗口切换：窄屏本来是全屏，宽屏默认窗口，可手动切
     var shellEl = $('#shell'), sizeBtn = $('#btn-size'), fitSw = $('#s-fit'), FIT_KEY = 'toylink_fit_mode';
     if (shellEl) shellEl.dataset.view = 'device';
-    var pvM = (!BRIDGE.ready && location && location.hash) ? location.hash.match(/preview=(minimal|hud|sfx|device)/) : null;
-    if (pvM) S.uiTheme = pvM[1];
+    var pvM = (!BRIDGE.ready && location && location.hash) ? location.hash.match(/preview=(minimal|sfx|device|pink|hypno)/) : null;
+    if (pvM) S.uiTheme = pvM[1] === 'hypno' ? 'pink' : pvM[1];
     applyUiTheme(S.uiTheme, false);
-    var tbar = $('#theme-bar');
-    if (tbar) {
-      tbar.addEventListener('click', function (e) {
-        var b = e.target.closest('.tbtn');
+    var tBtn = $('#btn-theme'), tPop = $('#theme-pop');
+    if (tBtn && tPop) {
+      tBtn.addEventListener('click', function (e) {
+        e.stopPropagation();
+        HAP.tap(10);
+        var open = tPop.hidden;
+        tPop.hidden = !open;
+        tBtn.classList.toggle('on', open);
+        tBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      tPop.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-th]');
         if (!b || !b.dataset.th) return;
+        e.stopPropagation();
         HAP.tap(14);
         applyUiTheme(b.dataset.th, true);
+        closeThemePop();
+      });
+      if (shellEl) {
+        shellEl.addEventListener('click', function (e) {
+          if (tPop.hidden) return;
+          if (tPop.contains(e.target) || tBtn.contains(e.target)) return;
+          closeThemePop();
+        });
+      }
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && !tPop.hidden) closeThemePop();
       });
     }
     var hBox = $('#hero-box');
@@ -10149,11 +10462,8 @@ textarea{
         var dist = Math.hypot(x - thLx, y - thLy);
         thLx = x; thLy = y;
         TH_FX.rubHeat = clamp(TH_FX.rubHeat + Math.min(dist * 0.008, 0.14), 0, 1);
-        if (S.uiTheme === 'hud' && TH_FX.cvs.aura) {
-          var ar = $('#th-aura').getBoundingClientRect();
-          TH_FX.trail.push({ x: e.clientX - ar.left, y: e.clientY - ar.top, r: 16 + Math.min(dist, 20), a: 0.74 });
-          if (TH_FX.trail.length > 24) TH_FX.trail.shift();
-        } else if (S.uiTheme === 'sfx') {
+        wakeLoop();
+        if (S.uiTheme === 'sfx') {
           var nowT = Date.now();
           if (nowT - TH_FX.lastRubSfx > 380) {
             TH_FX.lastRubSfx = nowT;
@@ -10168,6 +10478,10 @@ textarea{
         var rr = hBox.getBoundingClientRect();
         thLx = e.clientX - rr.left; thLy = e.clientY - rr.top;
         thRubMove(e);
+        if (S.uiTheme === 'device' || S.uiTheme === 'pink') {
+          TH_FX.devWaves.push({ r: 24, a: 0.78 });
+          wakeLoop();
+        }
       });
       hBox.addEventListener('pointermove', function (e) { if (thDown) thRubMove(e); });
       window.addEventListener('pointerup', function () { thDown = false; TH_FX.pressed = false; });
